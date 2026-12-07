@@ -102,13 +102,21 @@ impl WindowManagerV2 {
 
         if resizes_width {
             let percentage_diff = (new_width - initial_width) / initial_width * 100.0;
-            state.update_size(window, width_axis, percentage_diff, true)?;
+            if !state.update_size(window, width_axis, percentage_diff, true)? {
+                // The layout could not absorb the change after all, so the window keeps the size
+                // the OS gave it and floats from now on.
+                Self::detach_to_floating(&mut state, window)?;
+                return Ok(());
+            }
             log::trace!("window width changed by: {percentage_diff}%");
         }
 
         if resizes_height {
             let percentage_diff = (new_height - initial_height) / initial_height * 100.0;
-            state.update_size(window, height_axis, percentage_diff, true)?;
+            if !state.update_size(window, height_axis, percentage_diff, true)? {
+                Self::detach_to_floating(&mut state, window)?;
+                return Ok(());
+            }
             log::trace!("window height changed by: {percentage_diff}%");
         }
         Ok(())

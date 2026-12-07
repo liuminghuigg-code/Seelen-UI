@@ -7,6 +7,7 @@ import { systemState } from "./system.svelte.ts";
 import { settings as _settings } from "./getters.svelte.ts";
 import { dateState } from "libs/ui/svelte/runes/date.svelte.ts";
 import { rootEffectAsync } from "libs/ui/svelte/utils/RootEffect.svelte.ts";
+import { resolveBarAlpha } from "libs/ui/svelte/utils/transparency.ts";
 
 let isWidgetReady = $state(false);
 const settings = $derived(_settings.value.byWidget["@seelen/weg"]);
@@ -83,16 +84,7 @@ export const fullSettings = {
 };
 
 /** Alpha the theme uses for the dock background when transparency is off. */
-const DEFAULT_DOCK_ALPHA = "0.8";
-
-/** Keeps a user-typed transparency inside the range the CSS can represent. */
-function clampOpacity(value: unknown): number {
-  const n = typeof value === "number" ? value : Number(value);
-  if (!Number.isFinite(n)) {
-    return 80;
-  }
-  return Math.min(100, Math.max(0, n));
-}
+const DEFAULT_DOCK_ALPHA = 0.8;
 
 class SettingsState {
   popupAlignX = $derived.by(() => {
@@ -230,7 +222,7 @@ $effect.root(() => {
     // number: the switch picks the user value, otherwise the theme default is kept.
     sheet.addVariable(
       "--config-alpha",
-      String(settings.transparent ? clampOpacity(settings.transparency) / 100 : DEFAULT_DOCK_ALPHA),
+      String(resolveBarAlpha(settings.transparent, settings.transparency, DEFAULT_DOCK_ALPHA, 80)),
     );
     sheet.applyToDocument();
   });

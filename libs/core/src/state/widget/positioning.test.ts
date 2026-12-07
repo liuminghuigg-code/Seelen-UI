@@ -59,3 +59,25 @@ test("respects a monitor that does not start at the origin", () => {
   );
   assert.equal(result.y, 420 - 300);
 });
+
+test("flips a popup without an explicit origin by its position relative to the anchor", () => {
+  // no originY at all: the popup opens downwards, so it has to flip above the anchor
+  const screen = { rect: { left: 0, top: 0, right: 1920, bottom: 600 } };
+  const result = flipAcrossAnchor(
+    { x: 100, y: 420, width: 300, height: 300 },
+    { x: 100, y: 420, originY: null },
+    screen,
+  );
+  assert.equal(result.y, 420 - 300, "it must hang above the anchor instead");
+});
+
+test("does not flip a popup without an explicit origin that opens upwards", () => {
+  // no originY and the popup already hangs from the anchor upwards: it cannot go lower
+  const screen = { rect: { left: 0, top: 0, right: 1920, bottom: 600 } };
+  const result = flipAcrossAnchor(
+    { x: 100, y: 120, width: 300, height: 300 },
+    { x: 100, y: 420, originY: null },
+    screen,
+  );
+  assert.equal(result.y, 120, "it must stay where it is");
+});

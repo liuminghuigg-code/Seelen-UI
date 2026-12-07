@@ -7,9 +7,10 @@ import { systemState } from "./system.svelte.ts";
 import { settings as _settings } from "./getters.svelte.ts";
 import { dateState } from "libs/ui/svelte/runes/date.svelte.ts";
 import { rootEffectAsync } from "libs/ui/svelte/utils/RootEffect.svelte.ts";
+import { clampTransparency, resolveBarAlpha } from "libs/ui/svelte/utils/transparency.ts";
 
 /** Alpha the theme uses for the toolbar background when transparency is off. */
-const DEFAULT_TOOLBAR_ALPHA = "0.9";
+const DEFAULT_TOOLBAR_ALPHA = 0.9;
 
 let isWidgetReady = $state(false);
 
@@ -93,8 +94,7 @@ class SettingsState {
 
   /** Background strength when transparent, 0 (invisible) to 100 (opaque). */
   get transparency(): number {
-    const n = Number(this.value.transparency);
-    return Number.isFinite(n) ? Math.min(100, Math.max(0, n)) : 90;
+    return clampTransparency(this.value.transparency);
   }
 
   /** Whether hovering a tray icon previews the windows of its app. */
@@ -156,7 +156,13 @@ $effect.root(() => {
     // number: the switch picks the user value, otherwise the theme default is kept.
     sheet.addVariable(
       "--config-alpha",
-      String(settingsState.transparent ? settingsState.transparency / 100 : DEFAULT_TOOLBAR_ALPHA),
+      String(
+        resolveBarAlpha(
+          settingsState.transparent,
+          settingsState.transparency,
+          DEFAULT_TOOLBAR_ALPHA,
+        ),
+      ),
     );
     sheet.applyToDocument();
   });

@@ -19,12 +19,17 @@
       return new Array(count).fill(0);
     }
 
-    const group = Math.max(1, Math.floor(frequencies.length / count));
+    // The group boundaries are computed from the ratio instead of a fixed group size: with a
+    // fixed size the last group is cut short by the rounding, and the bins it would have
+    // covered (the highest frequencies) are silently dropped.
     const out: number[] = [];
     for (let i = 0; i < count; i++) {
+      const start = Math.floor((i * frequencies.length) / count);
+      // `end` is exclusive, and always at least one bin so no bar ends up empty
+      const end = Math.max(start + 1, Math.floor(((i + 1) * frequencies.length) / count));
+
       let peak = -120;
-      const end = Math.min((i + 1) * group, frequencies.length);
-      for (let j = i * group; j < end; j++) {
+      for (let j = start; j < end; j++) {
         const value = frequencies[j]!;
         if (value > peak) peak = value;
       }

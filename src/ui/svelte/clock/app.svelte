@@ -7,13 +7,33 @@
 
   $effect(() => {
     Widget.self.ready();
-    // A one second tick covers every style; only the seconds display needs it though,
-    // so the interval is skipped when the seconds are hidden.
-    const interval = clockState.showSeconds ? 1000 : 10000;
-    const timer = setInterval(() => {
+  });
+
+  // The clock is refreshed on a schedule aligned to the second/minute boundary, so the display
+  // changes exactly when the time changes instead of drifting by the delay of the timer.
+  //
+  // A chained `setTimeout` (and not a fixed interval) is used because a fixed interval keeps
+  // the lateness of every tick: the clock slowly drifts away from the minute boundary and
+  // never recovers.
+  $effect(() => {
+    let timeout: ReturnType<typeof setTimeout> | null = null;
+
+    // Only the seconds display needs a one second tick, the other styles change on the minute.
+    const period = clockState.showSeconds ? 1000 : 60000;
+
+    function tick() {
       now = new Date();
-    }, interval);
-    return () => clearInterval(timer);
+      timeout = setTimeout(tick, period - (Date.now() % period));
+    }
+
+    tick();
+
+    return () => {
+      if (timeout) {
+        clearTimeout(timeout);
+        timeout = null;
+      }
+    };
   });
 
   const timeText = $derived(
@@ -25,13 +45,7 @@
     }).format(now),
   );
 
-  const dateText = $derived(
-    new Intl.DateTimeFormat(clockState.language, {
-      weekday: "long",
-      month: "long",
-      day: "numeric",
-    }).format(now),
-  );
+  const dateText = $derived(clockState.formatedDate(now));
 
   /** Fraction of the day that has already passed, for the progress style. */
   const dayProgress = $derived.by(() => {
