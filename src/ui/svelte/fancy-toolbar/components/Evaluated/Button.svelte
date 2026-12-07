@@ -5,6 +5,8 @@
   import { evalActionSanboxed } from "./actionEvaluator";
   import Unknown from "./Unknown.svelte";
   import { settingsState } from "../../state/settings.svelte";
+  import { hoverPreviewDelay, onHoverPreviewItemLeave, triggerPreviewWidget } from "../../previewWidget";
+  import { onDestroy } from "svelte";
 
   let {
     parentId,
@@ -15,6 +17,7 @@
     onDoubleClick,
     onAuxClick,
     onContextMenu,
+    previewHwnds,
   }: EvaluatedButtonProps & { parentId: string } = $props();
 
   let styleString = $derived(styleToString(style));
@@ -23,15 +26,55 @@
   const onDoubleClickExec = $derived(compileSandboxed(onDoubleClick));
   const onAuxClickExec = $derived(compileSandboxed(onAuxClick));
   const onContextMenuExec = $derived(compileSandboxed(onContextMenu));
+
+  let buttonEl: HTMLButtonElement | undefined = $state();
+  let hoverTimer: ReturnType<typeof setTimeout> | undefined;
+  /** Set while the windows preview is open, the plain tooltip would overlap it. */
+  let previewOpen = $state(false);
+
+  function cancelHover() {
+    clearTimeout(hoverTimer);
+  }
+
+  function onPointerEnter(e: PointerEvent) {
+    cancelHover();
+    const hwnds = previewHwnds ?? [];
+    if (e.pointerType !== "mouse" || hwnds.length === 0 || e.buttons !== 0) {
+      return;
+    }
+    if (!settingsState.trayHoverPreview) {
+      return;
+    }
+    hoverTimer = setTimeout(() => {
+      if (buttonEl) {
+        previewOpen = true;
+        triggerPreviewWidget(buttonEl, hwnds, true).catch(console.error);
+      }
+    }, hoverPreviewDelay());
+  }
+
+  function onPointerLeave() {
+    cancelHover();
+    previewOpen = false;
+    if (buttonEl) {
+      onHoverPreviewItemLeave(buttonEl);
+    }
+  }
+
+  onDestroy(cancelHover);
 </script>
 
 <button
+  bind:this={buttonEl}
   data-skin="transparent"
-  data-tooltip={tooltip}
+  data-tooltip={previewOpen ? undefined : tooltip}
   data-tooltip-align-x="Center"
   data-tooltip-align-y={settingsState.popupAlignY}
   data-tooltip-origin-y={settingsState.tooltipY}
   style={styleString}
+  onpointerenter={onPointerEnter}
+  onpointerleave={onPointerLeave}
+  onpointerdown={cancelHover}
   onclick={(e) => {
     // the second click of a double click is handled by `onDoubleClick`
     if (onDoubleClickExec && e.detail === 2) {

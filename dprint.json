@@ -30,7 +30,8 @@
     "**/i18n/translations/**",
     "libs/core/dist",
     "**/*.svg",
-    "**/*.xml"
+    "**/*.xml",
+    ".workbuddy"
   ],
   "plugins": [
     "npm:@dprint/typescript@0.101.0",

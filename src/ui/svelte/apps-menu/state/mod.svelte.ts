@@ -292,6 +292,21 @@ $effect.root(() => {
 });
 
 const displayMode = await persistentRune("display_mode", StartDisplayMode.Normal);
+
+/** Hard limits for the layout settings, mirrors the declaration on the widget metadata. */
+const MIN_MENU_HEIGHT = 400;
+const MAX_MENU_HEIGHT = 1600;
+const MIN_VERTICAL_GAP = 0;
+const MAX_VERTICAL_GAP = 96;
+
+function clampNumber(value: unknown, min: number, max: number, fallback: number): number {
+  const parsed = typeof value === "number" ? value : Number(value);
+  if (!Number.isFinite(parsed)) {
+    return fallback;
+  }
+  return Math.min(max, Math.max(min, parsed));
+}
+
 class State {
   isPinned = isPinned;
   togglePin = togglePin;
@@ -312,6 +327,21 @@ class State {
   }
 
   version = $state<number>(0);
+
+  /** Layout of the menu, configurable from the widget settings. */
+  private get layoutConfig() {
+    return settings.value.getCurrentWidgetConfig();
+  }
+
+  /** Height (in CSS px) of the menu when it is not fullscreen. */
+  get menuHeight(): number {
+    return clampNumber(this.layoutConfig.menuHeight, MIN_MENU_HEIGHT, MAX_MENU_HEIGHT, 720);
+  }
+
+  /** Vertical gap (in CSS px) between the header, the icons area and the footer. */
+  get verticalGap(): number {
+    return clampNumber(this.layoutConfig.verticalGap, MIN_VERTICAL_GAP, MAX_VERTICAL_GAP, 8);
+  }
 
   get user() {
     return user.value;

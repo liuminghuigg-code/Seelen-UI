@@ -8,7 +8,7 @@ import { NavLink } from "react-router";
 import cs from "../infra.module.css";
 
 import { widgets } from "../../../state/resources.ts";
-import { getWidgetConfig, patchWidgetConfig } from "./application.ts";
+import { defaultWidgetEnabled, getWidgetConfig, patchWidgetConfig } from "./application.ts";
 
 import { resolveDisplayName, ResourceCard, ResourceListHeader } from "../ResourceCard.tsx";
 
@@ -16,7 +16,7 @@ const SYSTEM_WIDGET_IDS = ["@seelen/settings", "@seelen/dialog", "@seelen/contex
 
 function WidgetItem({ widget }: { widget: Widget }) {
   const rootConfig = getWidgetConfig(widget.id);
-  const enabled = rootConfig?.enabled ?? (widget.loader !== "Legacy" && !!widget.metadata.bundled);
+  const enabled = rootConfig?.enabled ?? defaultWidgetEnabled(widget.id);
 
   const query = new URLSearchParams({ id: widget.id });
 

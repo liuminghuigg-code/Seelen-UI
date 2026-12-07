@@ -8,7 +8,7 @@ use seelen_core::{
     rect::Rect,
     resource::PluginId,
     state::{
-        NodeId, TwmGlobalRuntimeTree, TwmRuntimeTree, WindowLocation, WorkspaceId,
+        AppExtraFlag, NodeId, TwmGlobalRuntimeTree, TwmRuntimeTree, WindowLocation, WorkspaceId,
         twm::{TwmNodeKind, TwmPlugin, TwmReservation, TwmStackPolicy},
     },
     system_state::{WindowHandle, WindowIdentity, ZOrder},
@@ -28,7 +28,7 @@ use crate::{
     widgets::window_manager::{
         WindowManagerV2,
         cli::{Axis, Direction, StepWay},
-        handler::{set_app_window_position, set_app_windows_positions},
+        handler::{set_app_window_position_immediately, set_app_windows_positions},
         storage::{self, TwmStoredState, TwmStoredWorkspace},
     },
 };
@@ -397,6 +397,16 @@ impl TwmState {
             // workspace mismatch: reservation discarded, fall through to normal layout
         }
 
+        // Windows users expect an app to open as a centered window, not to swallow the whole
+        // workspace. The window is sized before it is ever shown so it never flashes at its
+        // default position first.
+        let float_new = FULL_STATE.load().settings.by_widget.wm.float_new_windows;
+        if float_new || Self::app_wants_floating(window) {
+            self.add_to_floating(window, workspace_id);
+            twm_set_rect_to_float_initial_size(window, &window.monitor()).log_error();
+            return;
+        }
+
         let tree = self.get_or_insert_tree_mut(workspace_id);
 
         if Self::try_add_to_layout_categorized(window, tree) {
@@ -410,6 +420,11 @@ impl TwmState {
             twm_set_rect_to_float_initial_size(&residual_window, &residual_window.monitor())
                 .log_error();
         }
+    }
+
+    /// Whether the app asked to be opened as a floating window, whatever the global default is.
+    fn app_wants_floating(window: &Window) -> bool {
+        matches!(window.get_app_config(), Ok(Some(config)) if config.options.contains(&AppExtraFlag::WmFloat))
     }
 
     /// The window could be already destroyed, so it is only used by handle here.
@@ -474,13 +489,108 @@ impl TwmState {
         }
     }
 
+    /// Finds where a tiled resize of `hwnd` on `axis` is applied.
+    ///
+    /// Returns the node of the window and the siblings that would trade space with it. `None`
+    /// means the layout cannot represent the change: the window is alone on that axis, or it is
+    /// an outer edge with no neighbour on the side it is growing towards.
+    fn resize_plan(
+        tree: &TwmRuntimeTree,
+        hwnd: WindowHandle,
+        axis: Axis,
+    ) -> Option<(NodeId, Vec<NodeId>)> {
+        let leaf_node_id = tree.node_of_window(hwnd)?;
+        let wanted_kind = match axis {
+            Axis::Horizontal | Axis::Left | Axis::Right => TwmNodeKind::Horizontal,
+            Axis::Vertical | Axis::Top | Axis::Bottom => TwmNodeKind::Vertical,
+        };
+
+        // Walk up via parent links to find the first ancestor of matching kind
+        // with >=2 non-empty children, then filter siblings by side direction.
+        let mut current_id = leaf_node_id;
+        while let Some(parent_id) = tree.nodes.get(&current_id)?.parent {
+            let parent = tree.nodes.get(&parent_id)?;
+            if parent.kind == wanted_kind {
+                let child_idx = parent.children.iter().position(|&c| c == current_id)?;
+                let non_empty_count = parent
+                    .children
+                    .iter()
+                    .filter(|&&c| tree.has_any_windows(c))
+                    .count();
+
+                if non_empty_count >= 2 {
+                    let sibling_ids: Vec<NodeId> = parent
+                        .children
+                        .iter()
+                        .enumerate()
+                        .filter(|&(idx, &c)| {
+                            let correct_side = match axis {
+                                Axis::Horizontal | Axis::Vertical => true,
+                                Axis::Left | Axis::Top => idx < child_idx,
+                                Axis::Right | Axis::Bottom => idx > child_idx,
+                            };
+                            idx != child_idx && correct_side && tree.has_any_windows(c)
+                        })
+                        .map(|(_, &c)| c)
+                        .collect();
+
+                    if !sibling_ids.is_empty() {
+                        return Some((parent.children[child_idx], sibling_ids));
+                    }
+                }
+            }
+            current_id = parent_id;
+        }
+
+        None
+    }
+
+    /// Whether the layout can absorb a resize of `window` on `axis`.
+    ///
+    /// Floating windows resize freely. A tiled window only changes size by trading space with a
+    /// sibling, so a lone window or an outer edge cannot be resized inside the layout: the caller
+    /// is expected to detach it instead of letting it snap back to its previous size.
+    pub fn can_resize(&self, window: &Window, axis: Axis) -> bool {
+        let hwnd = window.handle();
+        let Some(tree) = self.state.workspaces.values().find(|t| t.contains(hwnd)) else {
+            return false;
+        };
+        if tree.is_floating(hwnd) {
+            return true;
+        }
+        Self::resize_plan(tree, hwnd, axis).is_some()
+    }
+
+    /// Number of windows currently placed in the layout of `window`'s workspace.
+    ///
+    /// Floating windows are not counted: they are not part of the tiling, so they offer nothing
+    /// to swap or sort with. Stacked windows are, so dragging one of them out of a stack does not
+    /// silently detach it from its siblings.
+    pub fn tiled_windows_count(&self, window: &Window) -> usize {
+        self.state
+            .workspaces
+            .values()
+            .find(|tree| tree.contains(window.handle()))
+            .map(|tree| {
+                tree.window_map
+                    .values()
+                    .filter(|location| matches!(location, WindowLocation::Tiled(..)))
+                    .count()
+            })
+            .unwrap_or(0)
+    }
+
+    /// Resizes a window, trading space with its tiled siblings.
+    ///
+    /// Returns `false` when the layout cannot absorb the change; nothing is modified in that
+    /// case, so the caller can still act on the window (see [`Self::can_resize`]).
     pub fn update_size(
         &mut self,
         window: &Window,
         axis: Axis,
         percentage: f32,
         relative: bool,
-    ) -> Result<()> {
+    ) -> Result<bool> {
         let hwnd = window.handle();
 
         let workspace_id = self
@@ -491,7 +601,7 @@ impl TwmState {
             .map(|(id, _)| id.clone());
 
         let Some(workspace_id) = workspace_id else {
-            return Ok(());
+            return Ok(false);
         };
 
         let tree = self.state.workspaces.get(&workspace_id).unwrap();
@@ -516,88 +626,35 @@ impl TwmState {
             }
             let mut positions = HashMap::new();
             positions.insert(hwnd, rect);
-            return set_app_windows_positions(positions);
+            set_app_windows_positions(positions)?;
+            return Ok(true);
         }
 
-        let Some(leaf_node_id) = tree.node_of_window(hwnd) else {
-            return Err("Trying to change size of an unmanaged window".into());
+        let Some((node_of_window_id, sibling_ids)) = Self::resize_plan(tree, hwnd, axis) else {
+            return Ok(false);
         };
 
-        let wanted_kind = match axis {
-            Axis::Horizontal | Axis::Left | Axis::Right => TwmNodeKind::Horizontal,
-            Axis::Vertical | Axis::Top | Axis::Bottom => TwmNodeKind::Vertical,
-        };
+        let tree_mut = self.state.workspaces.get_mut(&workspace_id).unwrap();
 
-        // Walk up via parent links to find the first ancestor of matching kind
-        // with ≥2 non-empty children, then filter siblings by side direction.
-        let mut current_id = leaf_node_id;
-        loop {
-            let Some(parent_id) = tree.nodes[&current_id].parent else {
-                log::warn!("Can't change size if the window is alone on axis");
-                return Ok(());
-            };
-            let parent = &tree.nodes[&parent_id];
-            if parent.kind == wanted_kind {
-                let child_idx = parent
-                    .children
-                    .iter()
-                    .position(|&c| c == current_id)
-                    .unwrap();
-                let non_empty_count = parent
-                    .children
-                    .iter()
-                    .filter(|&&c| tree.has_any_windows(c))
-                    .count();
-                if non_empty_count >= 2 {
-                    let sibling_ids: Vec<u64> = parent
-                        .children
-                        .iter()
-                        .enumerate()
-                        .filter(|&(idx, &c)| {
-                            let correct_side = match axis {
-                                Axis::Horizontal | Axis::Vertical => true,
-                                Axis::Left | Axis::Top => idx < child_idx,
-                                Axis::Right | Axis::Bottom => idx > child_idx,
-                            };
-                            idx != child_idx && correct_side && tree.has_any_windows(c)
-                        })
-                        .map(|(_, &c)| c)
-                        .collect();
+        let total_pie: f32 = sibling_ids
+            .iter()
+            .map(|&id| tree_mut.nodes[&id].grow_factor)
+            .sum();
+        let window_portion = tree_mut.nodes[&node_of_window_id].grow_factor;
+        let to_grow = if relative { window_portion } else { total_pie } * percentage / 100.0;
+        let to_reduce = to_grow / sibling_ids.len() as f32;
 
-                    if sibling_ids.is_empty() {
-                        log::warn!(
-                            "Can't change size at {axis:?} if there are no other windows on that side"
-                        );
-                        return Ok(());
-                    }
-
-                    let node_of_window_id = parent.children[child_idx];
-                    let tree_mut = self.state.workspaces.get_mut(&workspace_id).unwrap();
-
-                    let total_pie: f32 = sibling_ids
-                        .iter()
-                        .map(|&id| tree_mut.nodes[&id].grow_factor)
-                        .sum();
-                    let window_portion = tree_mut.nodes[&node_of_window_id].grow_factor;
-                    let to_grow =
-                        if relative { window_portion } else { total_pie } * percentage / 100.0;
-                    let to_reduce = to_grow / sibling_ids.len() as f32;
-
-                    tree_mut
-                        .nodes
-                        .get_mut(&node_of_window_id)
-                        .unwrap()
-                        .grow_factor += to_grow;
-                    for sib_id in sibling_ids {
-                        tree_mut.nodes.get_mut(&sib_id).unwrap().grow_factor -= to_reduce;
-                    }
-
-                    Self::send(TwmStateEvent::Changed);
-                    return Ok(());
-                }
-            }
-            current_id = parent_id;
+        tree_mut
+            .nodes
+            .get_mut(&node_of_window_id)
+            .unwrap()
+            .grow_factor += to_grow;
+        for sib_id in sibling_ids {
+            tree_mut.nodes.get_mut(&sib_id).unwrap().grow_factor -= to_reduce;
         }
+
+        Self::send(TwmStateEvent::Changed);
+        Ok(true)
     }
 
     pub fn change_layout(&mut self, workspace_id: &WorkspaceId, mut new_layout: TwmRuntimeTree) {
@@ -938,7 +995,9 @@ pub fn twm_set_rect_to_float_initial_size(window: &Window, monitor: &Monitor) ->
     let x = monitor_rect.left + (monitor_width - window_width) / 2;
     let y = monitor_rect.top + (monitor_height - window_height) / 2;
 
-    set_app_window_position(
+    // Placing a window for the first time is not a layout change the user asked for: animating
+    // it would drag it from wherever the app created it to its final spot.
+    set_app_window_position_immediately(
         window,
         Rect {
             left: x,

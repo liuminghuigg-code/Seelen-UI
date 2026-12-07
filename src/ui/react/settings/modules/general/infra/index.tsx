@@ -55,6 +55,7 @@ export function General() {
     <>
       <SettingsGroup>
         <SettingsOption
+          tip={t("general.startup_description")}
           label={t("general.startup")}
           action={<Switch onChange={onAutoStart} value={autostart.value} loading={changingAutostart} />}
         />
@@ -62,6 +63,7 @@ export function General() {
 
       <SettingsGroup>
         <SettingsOption
+          tip={t("general.language_description")}
           label={t("general.language")}
           action={
             <Select
@@ -97,7 +99,7 @@ export function General() {
           action={
             <Input
               style={{ width: "200px", maxWidth: "200px" }}
-              placeholder="YYYY-MM-DD"
+              placeholder="dddd MMM D HH:mm"
               value={dateFormat}
               onChange={(e) => {
                 setDateFormat(e.currentTarget.value);
@@ -107,6 +109,7 @@ export function General() {
         />
 
         <SettingsOption
+          tip={t("general.start_of_week_description")}
           label={t("general.start_of_week")}
           action={
             <Select

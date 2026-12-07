@@ -29,17 +29,17 @@ export const BorderSettings = () => {
     <SettingsGroup>
       <SettingsSubGroup
         label={
-          <SettingsOption>
+          <SettingsOption tip={t("wm.border_enable_description")}>
             <span>{t("wm.border.enable")}</span>
             <Switch value={enabled} onChange={toggleEnabled} />
           </SettingsOption>
         }
       >
-        <SettingsOption>
+        <SettingsOption tip={t("wm.border_offset_description")}>
           <span>{t("wm.border.offset")}</span>
           <InputNumber value={offset} onChange={updateOffset} min={-20} max={20} />
         </SettingsOption>
-        <SettingsOption>
+        <SettingsOption tip={t("wm.border_width_description")}>
           <span>{t("wm.border.width")}</span>
           <InputNumber value={width} onChange={updateWidth} min={1} max={20} />
         </SettingsOption>

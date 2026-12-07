@@ -57,6 +57,15 @@ pub struct FancyToolbarSettings {
     pub delay_to_show: u32,
     /// delay to hide the toolbar on Mouse Leave in milliseconds
     pub delay_to_hide: u32,
+    /// Draw the toolbar without its own background, so the wallpaper shows through.
+    pub transparent: bool,
+    /// Strength of the background when `transparent` is on, from 0 (invisible) to 100 (opaque).
+    pub transparency: u32,
+    /// Hide the bar while a fullscreen app is on its monitor, revealing it again on hover.
+    ///
+    /// A fullscreen app hides the native taskbar, so the bar has to get out of the way too;
+    /// it stays reachable by moving the cursor to the screen edge.
+    pub hide_on_fullscreen: bool,
 }
 
 impl Default for FancyToolbarSettings {
@@ -71,6 +80,9 @@ impl Default for FancyToolbarSettings {
             hide_mode: HideMode::Never,
             delay_to_show: 100,
             delay_to_hide: 800,
+            transparent: false,
+            transparency: 90,
+            hide_on_fullscreen: true,
         }
     }
 }
@@ -209,6 +221,15 @@ pub struct SeelenWegSettings {
     pub show_end_task: bool,
     /// Action to perform when middle-clicking a dock item
     pub middle_click_action: WegMiddleClickAction,
+    /// Draw the dock without its own background, so the wallpaper shows through.
+    pub transparent: bool,
+    /// Strength of the background when `transparent` is on, from 0 (invisible) to 100 (opaque).
+    pub transparency: u32,
+    /// Hide the dock while a fullscreen app is on its monitor, revealing it again on hover.
+    ///
+    /// A fullscreen app hides the native taskbar, so the dock has to get out of the way too;
+    /// it stays reachable by moving the cursor to the screen edge.
+    pub hide_on_fullscreen: bool,
 }
 
 impl Default for SeelenWegSettings {
@@ -233,6 +254,9 @@ impl Default for SeelenWegSettings {
             show_end_task: false,
             split_windows: false,
             middle_click_action: WegMiddleClickAction::OpenNewInstance,
+            transparent: false,
+            transparency: 80,
+            hide_on_fullscreen: true,
         }
     }
 }
@@ -279,6 +303,12 @@ pub struct WindowManagerSettings {
     pub drag_behavior: WmDragBehavior,
     /// when to show the stack bar (tabs) on stacked containers
     pub stack_bar_visibility: WmStackBarVisibility,
+    /// Open new windows as centered floating windows instead of tiling them into the layout.
+    ///
+    /// Windows users expect an app to open at a comfortable size in the middle of the screen
+    /// rather than filling the whole workspace, so this is what the "like Windows" behavior
+    /// means for the tiling manager.
+    pub float_new_windows: bool,
 }
 
 #[derive(Debug, Copy, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
@@ -374,6 +404,7 @@ impl Default for WindowManagerSettings {
             animations: WmAnimations::default(),
             drag_behavior: WmDragBehavior::Sort,
             stack_bar_visibility: WmStackBarVisibility::AsNeeded,
+            float_new_windows: false,
         }
     }
 }
@@ -553,7 +584,7 @@ impl Default for Settings {
             monitors_v3: HashMap::new(),
             dev_tools: false,
             language: Self::get_app_language(),
-            date_format: "ddd D MMM, hh:mm A".to_owned(),
+            date_format: "dddd MMM D HH:mm".to_owned(),
             start_of_week: StartOfWeek::default(),
             updater: UpdaterSettings::default(),
             by_widget: SettingsByWidget::default(),

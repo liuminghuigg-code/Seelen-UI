@@ -1,0 +1,4 @@
+pin: Pin to taskbar
+unpin: Unpin from taskbar
+open_menu: Open menu
+app_menu: "{{name}} menu"

@@ -14,6 +14,11 @@ const SYSTEM_WIDGET_IDS: &[&str] = &[
     "@seelen/tooltip",
 ];
 
+/// Widgets that are disabled until the user turns them on, unlike the rest of the official
+/// widgets. They add something visible to the desktop, so enabling them by default would change
+/// the user's desktop just by updating the app.
+const OPT_IN_WIDGETS: &[&str] = &["@seelen/audio-bar", "@seelen/clock"];
+
 #[derive(Clone, Debug, Default, Serialize, Deserialize, JsonSchema)]
 #[cfg_attr(all(feature = "gen-binds", not(feature = "salvo")), derive(ts_rs::TS))]
 #[serde(default)]
@@ -58,8 +63,12 @@ impl SettingsByWidget {
             "@seelen/wallpaper-manager" => self.wall.enabled,
             _ => match self.others.get(widget_id) {
                 Some(settings) => settings.enabled,
-                // only official widgets are enabled by default
-                None => widget_id.starts_with("@seelen"),
+                // Desktop decorations are opt-in: they draw on top of the wallpaper, so they
+                // must not appear by surprise after an update.
+                None => {
+                    widget_id.starts_with("@seelen")
+                        && !OPT_IN_WIDGETS.contains(&widget_id.as_str())
+                }
             },
         }
     }

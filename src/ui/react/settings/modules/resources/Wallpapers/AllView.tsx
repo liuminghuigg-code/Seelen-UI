@@ -112,6 +112,7 @@ export function AllWallpapersView() {
           label={
             <SettingsOption
               label={t("wall.collections")}
+              tip={t("wall.collections_description")}
               action={
                 <Tooltip title={t("wall.create_collection")}>
                   <Button type="primary" onClick={handleCreateCollection}>

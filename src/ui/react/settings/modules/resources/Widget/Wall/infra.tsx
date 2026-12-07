@@ -40,6 +40,7 @@ export function WallSettings() {
     <>
       <SettingsGroup>
         <SettingsOption
+          tip={t("wall.wallpapers_and_collections_description")}
           label={t("wall.wallpapers_and_collections")}
           action={
             <Link to="/resources/wallpaper">
@@ -50,6 +51,7 @@ export function WallSettings() {
           }
         />
         <SettingsOption
+          tip={t("wall.per_monitor_config_description")}
           label={t("wall.per_monitor_config")}
           action={
             <Link to="/monitors">
@@ -78,6 +80,7 @@ export function WallSettings() {
 
       <SettingsGroup>
         <SettingsOption
+          tip={t("wall.use_accent_color_description")}
           label={<b>{t("wall.use_accent_color")}</b>}
           action={
             <Switch
@@ -87,6 +90,7 @@ export function WallSettings() {
           }
         />
         <SettingsOption
+          tip={t("wall.multimonitor_behaviour_description")}
           label={<b>{t("wall.multimonitor_behaviour")}</b>}
           action={
             <Select
@@ -110,6 +114,7 @@ export function WallSettings() {
 
       <SettingsGroup>
         <SettingsOption
+          tip={t("wall.coverage_pause_threshold_description")}
           label={<b>{t("wall.coverage_pause_threshold")}</b>}
           action={
             <InputNumber
@@ -129,6 +134,7 @@ export function WallSettings() {
           }
         />
         <SettingsOption
+          tip={t("wall.show_paused_message_description")}
           label={<b>{t("wall.show_paused_message")}</b>}
           action={
             <Switch
@@ -141,6 +147,7 @@ export function WallSettings() {
 
       <SettingsGroup>
         <SettingsOption
+          tip={t("wall.random_description")}
           label={<b>{t("wall.random")}</b>}
           action={
             <Switch
@@ -152,6 +159,7 @@ export function WallSettings() {
 
         <SettingsSubGroup label={t("wall.interval")}>
           <SettingsOption
+            tip={t("wall.hours_description")}
             label={t("wall.hours")}
             action={
               <InputNumber
@@ -164,6 +172,7 @@ export function WallSettings() {
             }
           />
           <SettingsOption
+            tip={t("wall.minutes_description")}
             label={t("wall.minutes")}
             action={
               <InputNumber

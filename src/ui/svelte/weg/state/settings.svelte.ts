@@ -82,6 +82,18 @@ export const fullSettings = {
   },
 };
 
+/** Alpha the theme uses for the dock background when transparency is off. */
+const DEFAULT_DOCK_ALPHA = "0.8";
+
+/** Keeps a user-typed transparency inside the range the CSS can represent. */
+function clampOpacity(value: unknown): number {
+  const n = typeof value === "number" ? value : Number(value);
+  if (!Number.isFinite(n)) {
+    return 80;
+  }
+  return Math.min(100, Math.max(0, n));
+}
+
 class SettingsState {
   popupAlignX = $derived.by(() => {
     switch (settings.position) {
@@ -153,6 +165,13 @@ class SettingsState {
     return settings.hideMode;
   }
 
+  /** Whether the dock hides while a fullscreen app is on its monitor. */
+  get hideOnFullscreen(): boolean {
+    const value = settings.hideOnFullscreen;
+    // absent means "not configured yet", hiding on fullscreen is on by default
+    return value === undefined || value === null ? true : !!value;
+  }
+
   get delayToHide(): number {
     return settings.delayToHide;
   }
@@ -207,6 +226,12 @@ $effect.root(() => {
     sheet.addVariable("--config-padding", `${padding}px`);
     sheet.addVariable("--config-item-size", `${size}px`);
     sheet.addVariable("--config-space-between-items", `${spaceBetweenItems}px`);
+    // Alpha of the bar background, resolved here so the stylesheet only has to read a
+    // number: the switch picks the user value, otherwise the theme default is kept.
+    sheet.addVariable(
+      "--config-alpha",
+      String(settings.transparent ? clampOpacity(settings.transparency) / 100 : DEFAULT_DOCK_ALPHA),
+    );
     sheet.applyToDocument();
   });
 

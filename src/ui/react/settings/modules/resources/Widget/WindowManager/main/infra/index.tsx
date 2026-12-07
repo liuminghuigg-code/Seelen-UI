@@ -47,12 +47,12 @@ export function WindowManagerSettings() {
       {/* <LayoutSelector /> */}
 
       <SettingsGroup>
-        <SettingsOption>
+        <SettingsOption tip={t("wm.auto_stack_description")}>
           <b>{t("wm.auto_stack")}</b>
           <Switch checked={wmConfig.autoStackingByCategory} onChange={setWmAutoStack} />
         </SettingsOption>
 
-        <SettingsOption>
+        <SettingsOption tip={t("wm.stack_bar_visibility_description")}>
           <b>{t("wm.stack_bar_visibility")}</b>
           <Select
             style={{ width: "200px" }}
@@ -77,7 +77,7 @@ export function WindowManagerSettings() {
       <BorderSettings />
 
       <SettingsGroup>
-        <SettingsOption>
+        <SettingsOption tip={t("wm.drag_behavior_description")}>
           <b>{t("wm.drag_behavior")}</b>
           <Select
             style={{ width: "200px" }}
@@ -99,7 +99,17 @@ export function WindowManagerSettings() {
       <WmAnimationsSettings />
 
       <SettingsGroup>
-        <SettingsOption>
+        <SettingsOption tip={t("wm.float_new_windows_description")}>
+          <b>{t("wm.float_new_windows")}</b>
+          <Switch
+            value={wmConfig.floatNewWindows}
+            onChange={(value) => patchWmConfig({ floatNewWindows: value })}
+          />
+        </SettingsOption>
+      </SettingsGroup>
+
+      <SettingsGroup>
+        <SettingsOption tip={t("wm.resize_delta_description")}>
           <b>{t("wm.resize_delta")}</b>
           <InputNumber value={resizeDelta} onChange={onChangeResizeDelta} min={1} max={40} />
         </SettingsOption>

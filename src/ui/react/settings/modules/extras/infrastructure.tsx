@@ -67,6 +67,7 @@ export function Information() {
       <SettingsGroup>
         <SettingsSubGroup label="Seelen UI">
           <SettingsOption
+            tip={t("extras.version_description")}
             label={t("extras.version")}
             description={isFixed ? t("extras.version_fixed") : false}
             action={
@@ -78,6 +79,7 @@ export function Information() {
 
           {!isFixed && !isMsixBuild && (
             <SettingsOption
+              tip={t("update.channel_description")}
               label={t("update.channel")}
               action={
                 <Select

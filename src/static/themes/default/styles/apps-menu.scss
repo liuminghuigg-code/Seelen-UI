@@ -22,6 +22,10 @@ body {
   height: 100%;
   display: grid;
   grid-template-rows: min-content 1fr min-content;
+  // vertical rhythm of the whole panel, configurable from the widget settings.
+  // The footer stays pinned to the bottom: the free space lives in the scrolling body,
+  // which is why the panel height itself is also configurable.
+  row-gap: var(--config-vertical-gap, var(--spacing-xs));
   background-color: var(--slu-std-bg-color);
 
   &[data-fullscreen="false"] {
@@ -55,6 +59,13 @@ body {
     height: 100%;
     overflow-y: auto;
     overflow-x: hidden;
+
+    // Center the icons when the panel is taller than its content: the leftover space is then
+    // split above and below them instead of piling up as a hole right above the footer.
+    // `safe` keeps the first row reachable when the content overflows and scrolling is needed.
+    display: flex;
+    flex-direction: column;
+    justify-content: safe center;
   }
 
   .apps-menu-footer {
@@ -89,7 +100,9 @@ body {
 .pinned-view,
 .all-apps-view {
   padding: var(--spacing-m);
-  height: 100%;
+  // `min-height` instead of `height`: the view may be taller than the panel (it scrolls) and
+  // must not force the flex centering of the body to collapse
+  min-height: 100%;
 }
 
 .pinned-view-list,

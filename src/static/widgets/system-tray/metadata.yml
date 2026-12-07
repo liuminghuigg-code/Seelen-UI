@@ -8,6 +8,26 @@ loader: Internal
 preset: Popup
 hidden: true
 lazy: true
+settings:
+  - type: select
+    key: layout
+    label: !extend i18n/settings/layout.yml
+    description: !extend i18n/settings/layout-description.yml
+    options:
+      - label: !extend i18n/settings/layout-list.yml
+        value: list
+        icon: TbList
+
+      - label: !extend i18n/settings/layout-grid.yml
+        value: grid
+        icon: TbLayoutGrid
+    defaultValue: list
+
+  - type: switch
+    key: hoverPreview
+    label: !extend i18n/settings/hover-preview.yml
+    description: !extend i18n/settings/hover-preview-description.yml
+    defaultValue: true
 plugins:
   - !extend ./toolbar-plugin.yml
   - !extend ./dock-plugin.yml

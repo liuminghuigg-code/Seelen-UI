@@ -79,7 +79,11 @@
 </script>
 
 <svelte:window onkeydown={handleDocKeyDown} />
-<div class="apps-menu" data-fullscreen={globalState.displayMode === StartDisplayMode.Fullscreen}>
+<div
+  class="apps-menu"
+  data-fullscreen={globalState.displayMode === StartDisplayMode.Fullscreen}
+  style:--config-vertical-gap={`${globalState.verticalGap}px`}
+>
   <div class="apps-menu-header">
     <input
       bind:this={inputElement}

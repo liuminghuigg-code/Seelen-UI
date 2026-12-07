@@ -40,8 +40,12 @@ async function placeCenteredToMonitor(targetMonitor: PhysicalMonitor): Promise<v
   let height = monitorHeight;
 
   if (globalState.displayMode === StartDisplayMode.Normal) {
-    width = Math.min(monitorWidth * 0.55, 1200 * targetMonitor.scaleFactor);
-    height = Math.min(monitorHeight * 0.55, 1200 * targetMonitor.scaleFactor);
+    const scaleFactor = targetMonitor.scaleFactor;
+
+    width = Math.min(monitorWidth * 0.55, 1200 * scaleFactor);
+    // The height is driven by the user setting (in CSS px) instead of being tied to the
+    // width, so the icons area can hug its content and leave no dead space above the footer.
+    height = Math.min(monitorHeight * 0.9, Math.max(globalState.menuHeight, 320) * scaleFactor);
 
     const monitorCenterX = targetMonitor.rect.left + monitorWidth / 2;
     const monitorCenterY = targetMonitor.rect.top + monitorHeight / 2;
@@ -60,7 +64,12 @@ async function placeCenteredToMonitor(targetMonitor: PhysicalMonitor): Promise<v
 
 $effect.root(() => {
   $effect(() => {
+    // Reading the layout settings here keeps the menu in sync when they change
+    // from the settings app, without needing to reopen it.
     globalState.displayMode;
+    globalState.menuHeight;
+    globalState.verticalGap;
+
     if (monitorToShow) {
       placeCenteredToMonitor(monitorToShow);
     }

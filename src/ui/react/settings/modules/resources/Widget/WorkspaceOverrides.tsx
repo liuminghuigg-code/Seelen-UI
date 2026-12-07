@@ -48,6 +48,7 @@ export function WorkspaceOverrides({ monitorId, isOverridden, renderInput, onAdd
       ))}
       <SettingsOption
         label={t("widget.add_workspace_override")}
+        tip={t("widget.add_workspace_override_description")}
         action={
           <WorkspaceSelector
             monitorId={monitorId}

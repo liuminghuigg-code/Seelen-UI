@@ -3,6 +3,24 @@ import type { GenericWidgetSettings, WidgetId } from "@seelen-ui/lib/types";
 import { widgets } from "../../../state/resources";
 
 /**
+ * Widgets that stay off until the user turns them on, mirroring `OPT_IN_WIDGETS` on the backend:
+ * they draw on top of the wallpaper, so they must not show up just by updating the app.
+ */
+const OPT_IN_WIDGETS: WidgetId[] = ["@seelen/audio-bar" as WidgetId, "@seelen/clock" as WidgetId];
+
+/**
+ * Default enabled state of a widget that the user never configured.
+ * Must match the backend rule, otherwise the switch shows the opposite of what is really applied.
+ */
+export function defaultWidgetEnabled(widgetId: WidgetId): boolean {
+  if (OPT_IN_WIDGETS.includes(widgetId)) {
+    return false;
+  }
+  const widget = widgets.value.find((t) => t.id === widgetId);
+  return widget?.loader !== "Legacy" && !!widget?.metadata.bundled;
+}
+
+/**
  * Gets the configuration for a specific widget
  */
 export function getWidgetConfig(widgetId: WidgetId) {
@@ -10,12 +28,11 @@ export function getWidgetConfig(widgetId: WidgetId) {
 }
 
 export function isWidgetEnabled(widgetId: WidgetId) {
-  const widget = widgets.value.find((t) => t.id === widgetId);
   const config = settings.value.byWidget[widgetId];
   if (config) {
     return config.enabled;
   }
-  return !!widget?.metadata.bundled;
+  return defaultWidgetEnabled(widgetId);
 }
 
 /**

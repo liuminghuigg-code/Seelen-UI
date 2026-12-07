@@ -9,10 +9,12 @@ preset: Overlay
 settings:
   - type: switch
     key: onlyOnActiveMonitor
+    description: !extend i18n/settings/only-on-active-monitor-description.yml
     label: !extend i18n/settings/only-on-active-monitor.yml
     defaultValue: false
   - type: switch
     key: onlyOnActiveWorkspace
+    description: !extend i18n/settings/only-on-active-workspace-description.yml
     label: !extend i18n/settings/only-on-active-workspace.yml
     defaultValue: false
 shortcuts:

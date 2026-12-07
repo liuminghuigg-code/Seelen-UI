@@ -1,12 +1,13 @@
 import { FancyToolbarSide, HideMode } from "@seelen-ui/lib/types";
 import { Icon } from "libs/ui/react/components/Icon/index.tsx";
 import { $is_touch_primary } from "libs/ui/react/utils/signals";
-import { Button, InputNumber, Select, Tooltip } from "antd";
+import { Button, InputNumber, Select, Switch, Tooltip } from "antd";
 import { useTranslation } from "react-i18next";
 
 import { OptionsFromEnum } from "../../../shared/utils/app.ts";
 import {
   getToolbarConfig,
+  patchToolbarConfig,
   setToolbarDelayToHide,
   setToolbarDelayToShow,
   setToolbarHideMode,
@@ -32,6 +33,7 @@ export function FancyToolbarSettings() {
       <SettingsGroup>
         <SettingsSubGroup label={t("toolbar.label")}>
           <SettingsOption
+            tip={t("toolbar.item_size_description")}
             label={t("toolbar.item_size")}
             action={
               <InputNumber
@@ -44,6 +46,7 @@ export function FancyToolbarSettings() {
           />
 
           <SettingsOption
+            tip={t("toolbar.padding_description")}
             label={t("toolbar.padding")}
             action={
               <InputNumber
@@ -56,6 +59,7 @@ export function FancyToolbarSettings() {
           />
 
           <SettingsOption
+            tip={t("toolbar.margin_description")}
             label={t("toolbar.margin")}
             action={
               <InputNumber
@@ -68,6 +72,7 @@ export function FancyToolbarSettings() {
           />
 
           <SettingsOption
+            tip={t("toolbar.dock_side_description")}
             label={t("toolbar.dock_side")}
             action={
               <Compact>
@@ -83,13 +88,40 @@ export function FancyToolbarSettings() {
               </Compact>
             }
           />
+
+          <SettingsOption
+            tip={t("toolbar.transparent_description")}
+            label={t("toolbar.transparent")}
+            action={
+              <Switch
+                value={settings.transparent}
+                onChange={(value) => patchToolbarConfig({ transparent: value })}
+              />
+            }
+          />
+
+          {settings.transparent && (
+            <SettingsOption
+              tip={t("toolbar.transparency_description")}
+              label={t("toolbar.transparency")}
+              action={
+                <InputNumber
+                  value={settings.transparency}
+                  onChange={(value) => patchToolbarConfig({ transparency: value ?? 90 })}
+                  min={0}
+                  max={100}
+                  suffix="%"
+                />
+              }
+            />
+          )}
         </SettingsSubGroup>
       </SettingsGroup>
 
       <SettingsGroup>
         <SettingsSubGroup
           label={
-            <SettingsOption>
+            <SettingsOption tip={t("toolbar.auto_hide_description")}>
               <b>{t("toolbar.auto_hide")}</b>
               {/* disabled on touch devices: autohide requires hover/pointer events that touchscreens don't fire */}
               <Tooltip title={isTouchPrimary ? t("toolbar.auto_hide_touch_disabled") : undefined}>
@@ -104,7 +136,7 @@ export function FancyToolbarSettings() {
             </SettingsOption>
           }
         >
-          <SettingsOption>
+          <SettingsOption tip={t("toolbar.delay_to_show_description")}>
             <span>{t("toolbar.delay_to_show")} (ms)</span>
             <InputNumber
               value={delayToShow}
@@ -114,7 +146,7 @@ export function FancyToolbarSettings() {
               onChange={(value) => setToolbarDelayToShow(value || 0)}
             />
           </SettingsOption>
-          <SettingsOption>
+          <SettingsOption tip={t("toolbar.delay_to_hide_description")}>
             <span>{t("toolbar.delay_to_hide")} (ms)</span>
             <InputNumber
               value={delayToHide}
@@ -122,6 +154,13 @@ export function FancyToolbarSettings() {
               max={10000}
               disabled={settings.hideMode === HideMode.Never || isTouchPrimary}
               onChange={(value) => setToolbarDelayToHide(value || 0)}
+            />
+          </SettingsOption>
+          <SettingsOption tip={t("toolbar.hide_on_fullscreen_description")}>
+            <span>{t("toolbar.hide_on_fullscreen")}</span>
+            <Switch
+              value={settings.hideOnFullscreen}
+              onChange={(value) => patchToolbarConfig({ hideOnFullscreen: value })}
             />
           </SettingsOption>
         </SettingsSubGroup>

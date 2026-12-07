@@ -1,0 +1,135 @@
+// Clock — one opaque card on the wallpaper (base surface, --radius-m, --shadow-m).
+// All digits are tabular so the card does not resize every second.
+body:has(> #root > .clock) {
+  background-color: transparent;
+}
+
+.clock {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-xs);
+
+  // room for the card shadow inside the widget window
+  margin: 10px;
+  padding: var(--spacing-m);
+
+  background-color: var(--slu-std-bg-color);
+  border-radius: var(--radius-m);
+  box-shadow: var(--shadow-m);
+  color: var(--slu-std-fg-color);
+  font-variant-numeric: tabular-nums;
+  user-select: none;
+
+  .clock-time {
+    font-size: 3rem;
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .clock-date {
+    color: var(--slu-std-fg-secondary-color);
+    font-size: 0.875rem;
+  }
+
+  .clock-sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    // `clip` is deprecated, `clip-path` is the current way to hide the box visually while
+    // keeping it readable by screen readers
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .clock-date--large {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: var(--slu-std-fg-color);
+  }
+
+  .clock-time--small {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--slu-std-fg-secondary-color);
+  }
+
+  .clock-progress {
+    align-self: stretch;
+    height: 6px;
+    overflow: hidden;
+    background-color: var(--slu-std-bg-dark-color);
+    border-radius: var(--radius-full);
+  }
+
+  .clock-progress-fill {
+    height: 100%;
+    background-color: var(--slu-std-ui-color);
+    border-radius: var(--radius-full);
+  }
+
+  // Flip: each digit on a raised tile.
+  .clock-flip {
+    display: flex;
+    align-items: stretch;
+    gap: var(--spacing-2xs);
+    white-space: nowrap;
+  }
+
+  .clock-flip-char {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.2em;
+    padding: var(--spacing-xs) var(--spacing-2xs);
+
+    background-color: var(--slu-std-bg-light-color);
+    border-radius: var(--radius-s);
+    box-shadow: var(--shadow-s);
+    color: var(--slu-std-fg-color);
+    font-size: 2.5rem;
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  // Pixel: each digit in a sunken square cell, heavier weight.
+  .clock-pixel {
+    display: flex;
+    align-items: stretch;
+    gap: var(--spacing-2xs);
+    white-space: nowrap;
+  }
+
+  .clock-pixel-char {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.1em;
+    padding: var(--spacing-2xs);
+
+    background-color: var(--slu-std-bg-dark-color);
+    border-radius: var(--radius-xs);
+    color: var(--slu-std-fg-color);
+    font-size: 2.25rem;
+    font-weight: 800;
+    line-height: 1;
+  }
+
+  // Non-digits (":", AM/PM) sit on the card itself, smaller and secondary.
+  .clock-flip-char--sep,
+  .clock-pixel-char--sep {
+    min-width: 0;
+    padding-left: 0;
+    padding-right: 0;
+    background-color: transparent;
+    box-shadow: none;
+    color: var(--slu-std-fg-secondary-color);
+    font-size: 1.5rem;
+  }
+
+  .clock-char--space {
+    width: var(--spacing-2xs);
+  }
+}

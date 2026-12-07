@@ -9,6 +9,7 @@ preset: Overlay
 settings:
   - type: select
     key: layout
+    description: !extend i18n/settings/layout-description.yml
     label: !extend i18n/settings/layout.yml
     allowSetByMonitor: true
     allowSetByWorkspace: true

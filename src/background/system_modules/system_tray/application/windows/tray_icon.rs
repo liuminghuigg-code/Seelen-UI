@@ -12,8 +12,8 @@ use windows::Win32::{
         Shell::{NIN_POPUPCLOSE, NIN_POPUPOPEN, NIN_SELECT},
         WindowsAndMessaging::{
             AllowSetForegroundWindow, GetWindowThreadProcessId, HICON, SendNotifyMessageW,
-            WM_CONTEXTMENU, WM_LBUTTONDBLCLK, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MBUTTONDOWN,
-            WM_MBUTTONUP, WM_MOUSEMOVE, WM_RBUTTONDOWN, WM_RBUTTONUP,
+            SetForegroundWindow, WM_CONTEXTMENU, WM_LBUTTONDBLCLK, WM_LBUTTONDOWN, WM_LBUTTONUP,
+            WM_MBUTTONDOWN, WM_MBUTTONUP, WM_MOUSEMOVE, WM_RBUTTONDOWN, WM_RBUTTONUP,
         },
     },
 };
@@ -342,13 +342,20 @@ impl TrayState {
                 | SystrayIconAction::MiddleClick
         );
 
-        // For mouse clicks, there is often a menu that appears after the
-        // click. Allow the notify icon to gain focus so that the menu can be
-        // dismissed after clicking outside.
+        // For mouse clicks, there is often a menu that appears after the click. The owner can
+        // only show that menu reliably while it is allowed to take the foreground, and that
+        // permission is only granted to the process that owns the foreground window. Seelen UI
+        // owns it here (the toolbar was just clicked), so it is handed over before the click
+        // is delivered instead of only being allowed afterwards.
         if is_mouse_click {
             let mut proc_id = u32::default();
             unsafe { GetWindowThreadProcessId(HWND(window_handle as _), Some(&mut proc_id)) };
             let _ = unsafe { AllowSetForegroundWindow(proc_id) };
+            // A menu that is not allowed to become foreground closes as soon as the user
+            // interacts with anything else, which is what made the tray menus unstable.
+            // It is allowed to fail (Windows can still refuse the foreground change), the
+            // click below is delivered either way.
+            let _ = unsafe { SetForegroundWindow(HWND(window_handle as _)) };
         }
 
         let wm_messages = match action {
@@ -395,22 +402,30 @@ impl TrayState {
         version: Option<u32>,
         message: u32,
     ) -> crate::Result<()> {
-        // The wparam is the mouse position for version > 3 (with the low and
-        // high word being the x and y-coordinates respectively), and the UID
-        // for version <= 3.
-        let wparam = if version.is_some_and(|version| version > 3) {
-            let cursor_pos = Util::cursor_position()?;
-            Util::pack_u32(cursor_pos.0 as u16, cursor_pos.1 as u16)
+        let (wparam, lparam) = if message == WM_CONTEXTMENU {
+            // `WM_CONTEXTMENU` follows the regular Win32 convention, not the NOTIFYICON one:
+            // wParam is the window the message is for and lParam is the cursor position.
+            // Sending the position in wParam (as for the other tray messages) makes apps
+            // parse garbage and fall back to a default spot, which is how their menus ended
+            // up pinned against the top edge of the screen.
+            let (x, y) = Util::cursor_position()?;
+            (
+                window_handle as usize,
+                Util::pack_u32(x as u16, y as u16) as isize,
+            )
+        } else if version.is_some_and(|version| version > 3) {
+            // For the NOTIFYICON messages the wparam is the mouse position, with the low and
+            // high word being the x and y coordinates, and the lparam packs the message and
+            // the icon id. Apps only treat the coordinates as valid when the icon id in the
+            // high word matches theirs, otherwise they position their menu at a default spot.
+            let (x, y) = Util::cursor_position()?;
+            (
+                Util::pack_u32(x as u16, y as u16) as usize,
+                Util::pack_u32(message as u16, uid as u16) as isize,
+            )
         } else {
-            uid
-        };
-
-        // The high word for the lparam is the UID for version > 3, and 0 for
-        // version <= 3. The low word is always the message.
-        let lparam = if version.is_some_and(|version| version > 3) {
-            Util::pack_u32(message as u16, uid as u16)
-        } else {
-            Util::pack_u32(message as u16, 0)
+            // Version 3 and below: wparam is the icon id and the lparam packs the message.
+            (uid as usize, Util::pack_u32(message as u16, 0) as isize)
         };
 
         unsafe {

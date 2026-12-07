@@ -1,0 +1,48 @@
+id: "@seelen/clock"
+icon: PiClockFill
+metadata:
+  displayName: !extend i18n/display_name.yml
+  description: !extend i18n/description.yml
+  tags:
+    - clock
+    - time
+    - date
+instances: Single
+loader: Internal
+preset: Desktop
+settings:
+  - type: select
+    key: clockStyle
+    label: !extend i18n/settings/clock-style.yml
+    description: !extend i18n/settings/clock-style-description.yml
+    options:
+      - label: !extend i18n/settings/clock-style-simple.yml
+        value: simple
+      - label: !extend i18n/settings/clock-style-progress.yml
+        value: progress
+      - label: !extend i18n/settings/clock-style-digital.yml
+        value: digital
+      - label: !extend i18n/settings/clock-style-date.yml
+        value: date
+      - label: !extend i18n/settings/clock-style-flip.yml
+        value: flip
+      - label: !extend i18n/settings/clock-style-pixel.yml
+        value: pixel
+    defaultValue: digital
+
+  - type: select
+    key: hourFormat
+    label: !extend i18n/settings/hour-format.yml
+    description: !extend i18n/settings/hour-format-description.yml
+    options:
+      - label: !extend i18n/settings/hour-format-24.yml
+        value: 24h
+      - label: !extend i18n/settings/hour-format-12.yml
+        value: 12h
+    defaultValue: 24h
+
+  - type: switch
+    key: showSeconds
+    label: !extend i18n/settings/show-seconds.yml
+    description: !extend i18n/settings/show-seconds-description.yml
+    defaultValue: false

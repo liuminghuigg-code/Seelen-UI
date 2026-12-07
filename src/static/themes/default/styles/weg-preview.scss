@@ -92,3 +92,65 @@ $itemSize: 256px;
 :root[data-widget-hidden] .weg-item-preview-container {
   pointer-events: none;
 }
+
+// Tray variant: same information as the dock preview, but rendered as a compact frosted
+// panel (macOS-like) since it hangs off a tiny toolbar icon instead of a dock tile.
+.weg-item-preview-container[data-variant="tray"] {
+  $trayItemSize: 208px;
+
+  padding: var(--spacing-2xs);
+  border-radius: var(--radius-l);
+  background-color: oklch(from var(--slu-std-bg-color) l c h / 0.72);
+  backdrop-filter: blur(24px) saturate(1.4);
+
+  .weg-item-preview-list {
+    gap: var(--spacing-2xs);
+    max-width: calc(#{$trayItemSize * 3} + var(--spacing-2xs) * 2);
+    max-height: min(520px, var(--weg-preview-available-height, 520px));
+  }
+
+  .weg-item-preview {
+    width: $trayItemSize;
+    // radius is concentric with the container: outer radius minus the container padding
+    padding: var(--spacing-2xs);
+
+    gap: var(--spacing-2xs);
+    border-radius: calc(var(--radius-l) - var(--spacing-2xs));
+    background-color: transparent;
+    box-shadow: none;
+
+    &:hover {
+      background-color: var(--slu-std-ui-hover-overlay);
+    }
+
+    .weg-item-preview-topbar {
+      padding: 0 var(--spacing-2xs);
+      gap: var(--spacing-2xs);
+
+      .weg-item-preview-title {
+        font-size: 0.75rem;
+        font-weight: 500;
+      }
+
+      // the close control is only tinted on hover, like the traffic lights of a macOS window
+      button {
+        color: var(--slu-std-fg-disabled-color);
+        transition: color 120ms ease;
+
+        &:hover {
+          color: var(--slu-std-fg-color);
+        }
+      }
+    }
+
+    &:hover .weg-item-preview-topbar button,
+    &:focus-within .weg-item-preview-topbar button {
+      color: var(--slu-std-fg-muted-color);
+    }
+
+    .weg-item-preview-image-container {
+      border-radius: calc(var(--radius-l) - var(--spacing-2xs) * 2);
+      aspect-ratio: 16 / 10;
+    }
+  }
+}

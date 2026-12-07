@@ -8,6 +8,7 @@ preset: Overlay
 settings:
   - type: select
     key: placement
+    description: !extend i18n/settings/placement-description.yml
     label: !extend i18n/settings/placement.yml
     options:
       - label: !extend i18n/settings/placement-top-left.yml
@@ -45,12 +46,14 @@ settings:
 
   - type: number
     key: margin
+    description: !extend i18n/settings/margin-description.yml
     label: !extend i18n/settings/margin.yml
     min: 0
     defaultValue: 30
 
   - type: number
     key: timeToShow
+    description: !extend i18n/settings/time-to-show-description.yml
     label: !extend i18n/settings/time-to-show.yml
     min: 1
     max: 10
@@ -61,25 +64,30 @@ settings:
       items:
         - type: switch
           key: showBrightnessChange
+          description: !extend i18n/settings/show-brightness-change-description.yml
           label: !extend i18n/settings/show-brightness-change.yml
           defaultValue: true
 
         - type: switch
           key: showVolumeChange
+          description: !extend i18n/settings/show-volume-change-description.yml
           label: !extend i18n/settings/show-volume-change.yml
           defaultValue: true
 
         - type: switch
           key: showMediaPlayerChange
+          description: !extend i18n/settings/show-media-player-change-description.yml
           label: !extend i18n/settings/show-media-player-change.yml
           defaultValue: true
 
         - type: switch
           key: showWorkspaceChange
+          description: !extend i18n/settings/show-workspace-change-description.yml
           label: !extend i18n/settings/show-workspace-change.yml
           defaultValue: true
 
         - type: switch
           key: showNotifications
+          description: !extend i18n/settings/show-notifications-description.yml
           label: !extend i18n/settings/show-notifications.yml
           defaultValue: true

@@ -20,6 +20,7 @@ export function WmFloatingSizeSettings() {
     <SettingsGroup>
       <SettingsSubGroup label={t("wm.floating.title")}>
         <SettingsOption
+          tip={t("wm.floating_width_description")}
           label={t("wm.floating.width")}
           action={
             <InputNumber
@@ -36,6 +37,7 @@ export function WmFloatingSizeSettings() {
           }
         />
         <SettingsOption
+          tip={t("wm.floating_height_description")}
           label={t("wm.floating.height")}
           action={
             <InputNumber

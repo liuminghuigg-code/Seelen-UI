@@ -107,11 +107,11 @@ export const EditAppModal = ({ idx, onCancel, onSave, isNew, open, readonlyApp }
         )}
 
         <SettingsGroup>
-          <SettingsOption>
+          <SettingsOption tip={t("apps_configurations.app_name_description")}>
             <span>{t("apps_configurations.app.name")}</span>
             <Input value={app.name} onChange={updateName} required />
           </SettingsOption>
-          <SettingsOption>
+          <SettingsOption tip={t("apps_configurations.app_category_description")}>
             <span>{t("apps_configurations.app.category")}</span>
             <Input
               value={app.category || ""}
@@ -125,7 +125,7 @@ export const EditAppModal = ({ idx, onCancel, onSave, isNew, open, readonlyApp }
 
         <SettingsGroup>
           <SettingsSubGroup label={t("apps_configurations.app.bindings")}>
-            <SettingsOption>
+            <SettingsOption tip={t("apps_configurations.app_monitor_description")}>
               <span>{t("apps_configurations.app.monitor")}</span>
               <Select
                 value={app.boundMonitor}
@@ -135,7 +135,7 @@ export const EditAppModal = ({ idx, onCancel, onSave, isNew, open, readonlyApp }
                 onChange={onSelectMonitor}
               />
             </SettingsOption>
-            <SettingsOption>
+            <SettingsOption tip={t("apps_configurations.app_workspace_description")}>
               <span>{t("apps_configurations.app.workspace")}</span>
               <Select
                 value={app.boundWorkspace}

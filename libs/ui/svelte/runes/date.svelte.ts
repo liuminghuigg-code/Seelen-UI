@@ -5,7 +5,7 @@ const momentJsLangMap: Record<string, string> = { no: "nb" };
 let _date = $state(Date.now());
 
 let _dateLang = $state("en");
-let _dateFormat = $state("ddd D MMM, hh:mm A");
+let _dateFormat = $state("dddd MMM D HH:mm");
 
 const updatesEverySecond = $derived(_dateFormat.includes("ss"));
 

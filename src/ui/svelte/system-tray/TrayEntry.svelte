@@ -5,13 +5,16 @@
   import { createSortable } from "@dnd-kit/svelte/sortable";
   import { MissingIcon } from "libs/ui/svelte/components/Icon";
   import Icon from "libs/ui/svelte/components/Icon/Icon.svelte";
+  import { openTrayIconContextMenu } from "./context-menu.svelte";
 
   interface Props {
     item: SysTrayIcon;
     index: number;
+    /** grid mode draws only the icon, list mode draws the icon plus its label and pin button */
+    grid?: boolean;
   }
 
-  let { item, index }: Props = $props();
+  let { item, index, grid = false }: Props = $props();
 
   const sortable = createSortable({
     get id() {
@@ -21,6 +24,10 @@
       return index;
     },
   });
+
+  const label = $derived(
+    item.tooltip || item.guid || `${item.windowHandle}::${item.uid}`,
+  );
 
   function onClick(event: MouseEvent, id: string) {
     // prevent be triggered by double click
@@ -57,12 +64,30 @@
       promoted,
     });
   }
+
+  /**
+   * In grid mode the right click opens a menu with the pin action plus the icon's own
+   * actions, like the Windows tray overflow panel, instead of forwarding the click
+   * straight to the app.
+   */
+  function onContextMenu(e: MouseEvent, item: SysTrayIcon) {
+    e.preventDefault();
+    e.stopPropagation();
+    openTrayIconContextMenu(item);
+  }
 </script>
 
-<li {@attach sortable.attach} class="system-tray-entry" data-dragging={sortable.isDragging}>
+<li
+  {@attach sortable.attach}
+  class="system-tray-entry"
+  class:system-tray-entry-grid={grid}
+  data-dragging={sortable.isDragging}
+>
   <button
     class="system-tray-item"
+    class:system-tray-item-grid={grid}
     data-skin="transparent"
+    data-tooltip={grid ? label : undefined}
     onclick={(e) => onClick(e, item.sessionId)}
     ondblclick={(e) => onDoubleClick(e, item.sessionId)}
     onauxclick={(e) => {
@@ -71,25 +96,7 @@
         onClick(e, item.sessionId);
       }
     }}
-    oncontextmenu={(e) => onClick(e, item.sessionId)}
-    onmouseenter={() => {
-      // invoke(SeelenCommand.SendSystemTrayIconAction, {
-      //   id: item.sessionId,
-      //   action: SystrayIconAction.HoverEnter,
-      // });
-    }}
-    onmousemove={() => {
-      // invoke(SeelenCommand.SendSystemTrayIconAction, {
-      //   id: item.sessionId,
-      //   action: SystrayIconAction.HoverMove,
-      // });
-    }}
-    onmouseleave={() => {
-      // invoke(SeelenCommand.SendSystemTrayIconAction, {
-      //   id: item.sessionId,
-      //   action: SystrayIconAction.HoverLeave,
-      // });
-    }}
+    oncontextmenu={(e) => (grid ? onContextMenu(e, item) : onClick(e, item.sessionId))}
   >
     <div class="system-tray-item-icon-box">
       {#if !!item.iconPath}
@@ -111,17 +118,21 @@
       {/if}
     </div>
 
-    <span class="system-tray-item-label">
-      {item.tooltip || item.guid || `${item.windowHandle}::${item.uid}`}
-    </span>
+    {#if !grid}
+      <span class="system-tray-item-label">
+        {label}
+      </span>
+    {/if}
   </button>
 
-  <button
-    data-skin="transparent"
-    class="system-tray-item-pin"
-    disabled={!item.key}
-    onclick={() => setPinned(item.sessionId, !item.isPromoted)}
-  >
-    <Icon name={item.isPromoted ? "TbPinnedOff" : "TbPin"} />
-  </button>
+  {#if !grid}
+    <button
+      data-skin="transparent"
+      class="system-tray-item-pin"
+      disabled={!item.key}
+      onclick={() => setPinned(item.sessionId, !item.isPromoted)}
+    >
+      <Icon name={item.isPromoted ? "TbPinnedOff" : "TbPin"} />
+    </button>
+  {/if}
 </li>

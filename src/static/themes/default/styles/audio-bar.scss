@@ -1,0 +1,62 @@
+// Audio bar — a desktop widget drawn straight on the wallpaper, so it has no surface of its
+// own. Bar heights are live data and therefore inline in the component; everything static and
+// themeable lives here, tokens only.
+.audio-bar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2xs);
+  padding: var(--spacing-xs);
+}
+
+.audio-bar-visualizer {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--spacing-2xs);
+  height: 48px;
+}
+
+.audio-bar-segment {
+  flex: 1;
+  min-height: 3px;
+  border-radius: var(--radius-s);
+  background-color: var(--slu-std-ui-color);
+  // short enough to look like live audio, long enough to smooth the ~20 fps updates
+  transition: height 60ms linear;
+}
+
+.audio-bar-track {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  max-width: 320px;
+
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+  text-align: left;
+
+  color: var(--slu-std-fg-color);
+  // legibility over a dynamic wallpaper: the one allowed text-shadow exception
+  text-shadow: 0 1px 6px hsl(var(--shadow-color) / 0.55);
+
+  .audio-bar-track-title,
+  .audio-bar-track-author {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .audio-bar-track-title {
+    font-weight: 600;
+  }
+
+  .audio-bar-track-author {
+    color: var(--slu-std-fg-secondary-color);
+  }
+
+  &:hover .audio-bar-track-title {
+    color: var(--slu-std-ui-color);
+  }
+}

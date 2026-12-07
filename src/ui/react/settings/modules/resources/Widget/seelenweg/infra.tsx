@@ -6,7 +6,6 @@ import { useTranslation } from "react-i18next";
 
 import { OptionsFromEnum } from "../../../shared/utils/app.ts";
 import { getWegConfig, importFromWindowsTaskbar, patchWegConfig } from "./application.ts";
-import { getDevTools } from "../../../developer/application.ts";
 
 import { SettingsGroup, SettingsOption, SettingsSubGroup } from "../../../../components/SettingsBox/index.tsx";
 import Compact from "antd/es/space/Compact";
@@ -14,7 +13,6 @@ import Compact from "antd/es/space/Compact";
 export const SeelenWegSettings = () => {
   const settings = getWegConfig();
   const isTouchPrimary = $is_touch_primary.value;
-  const devTools = getDevTools();
 
   const { t } = useTranslation();
 
@@ -36,7 +34,7 @@ export const SeelenWegSettings = () => {
     <>
       <SettingsGroup>
         <SettingsSubGroup label={t("weg.label")}>
-          <SettingsOption>
+          <SettingsOption tip={t("weg.width_description")}>
             <div>{t("weg.width")}</div>
             <Select
               style={{ width: "120px" }}
@@ -45,7 +43,7 @@ export const SeelenWegSettings = () => {
               onChange={(value) => patchWegConfig({ mode: value })}
             />
           </SettingsOption>
-          <SettingsOption>
+          <SettingsOption tip={t("weg.dock_side_description")}>
             <div>{t("weg.dock_side")}</div>
             <Compact>
               {Object.values(SeelenWegSide).map((side) => (
@@ -59,7 +57,7 @@ export const SeelenWegSettings = () => {
               ))}
             </Compact>
           </SettingsOption>
-          <SettingsOption>
+          <SettingsOption tip={t("weg.margin_description")}>
             <div>{t("weg.margin")}</div>
             <InputNumber
               value={settings.margin}
@@ -68,7 +66,7 @@ export const SeelenWegSettings = () => {
               max={40}
             />
           </SettingsOption>
-          <SettingsOption>
+          <SettingsOption tip={t("weg.padding_description")}>
             <div>{t("weg.padding")}</div>
             <InputNumber
               value={settings.padding}
@@ -77,13 +75,34 @@ export const SeelenWegSettings = () => {
               max={40}
             />
           </SettingsOption>
+
+          <SettingsOption tip={t("weg.transparent_description")}>
+            <div>{t("weg.transparent")}</div>
+            <Switch
+              value={settings.transparent}
+              onChange={(value) => patchWegConfig({ transparent: value })}
+            />
+          </SettingsOption>
+
+          {settings.transparent && (
+            <SettingsOption tip={t("weg.transparency_description")}>
+              <div>{t("weg.transparency")}</div>
+              <InputNumber
+                value={settings.transparency}
+                onChange={(value) => patchWegConfig({ transparency: value ?? 80 })}
+                min={0}
+                max={100}
+                suffix="%"
+              />
+            </SettingsOption>
+          )}
         </SettingsSubGroup>
       </SettingsGroup>
 
       <SettingsGroup>
         <SettingsSubGroup
           label={
-            <SettingsOption>
+            <SettingsOption tip={t("weg.auto_hide_description")}>
               <b>{t("weg.auto_hide")}</b>
               {/* disabled on touch devices: autohide requires hover/pointer events that touchscreens don't fire */}
               <Tooltip title={isTouchPrimary ? t("weg.auto_hide_touch_disabled") : undefined}>
@@ -98,7 +117,7 @@ export const SeelenWegSettings = () => {
             </SettingsOption>
           }
         >
-          <SettingsOption>
+          <SettingsOption tip={t("weg.delay_to_show_description")}>
             <span>{t("weg.delay_to_show")} (ms)</span>
             <InputNumber
               value={settings.delayToShow}
@@ -108,7 +127,7 @@ export const SeelenWegSettings = () => {
               onChange={(value) => patchWegConfig({ delayToShow: value || 0 })}
             />
           </SettingsOption>
-          <SettingsOption>
+          <SettingsOption tip={t("weg.delay_to_hide_description")}>
             <span>{t("weg.delay_to_hide")} (ms)</span>
             <InputNumber
               value={settings.delayToHide}
@@ -118,7 +137,7 @@ export const SeelenWegSettings = () => {
               onChange={(value) => patchWegConfig({ delayToHide: value || 0 })}
             />
           </SettingsOption>
-          <SettingsOption>
+          <SettingsOption tip={t("weg.reveal_on_attention_description")}>
             <span>{t("weg.reveal_on_attention.label")}</span>
             <Select
               style={{ width: "160px" }}
@@ -128,12 +147,19 @@ export const SeelenWegSettings = () => {
               onChange={(value) => patchWegConfig({ revealOnAttention: value })}
             />
           </SettingsOption>
+          <SettingsOption tip={t("weg.hide_on_fullscreen_description")}>
+            <span>{t("weg.hide_on_fullscreen")}</span>
+            <Switch
+              value={settings.hideOnFullscreen}
+              onChange={(value) => patchWegConfig({ hideOnFullscreen: value })}
+            />
+          </SettingsOption>
         </SettingsSubGroup>
       </SettingsGroup>
 
       <SettingsGroup>
         <SettingsSubGroup label={t("weg.filtering")}>
-          <SettingsOption>
+          <SettingsOption tip={t("weg.items.temporal_visibility_description")}>
             <div>{t("weg.items.temporal_visibility.label")}</div>
             <Select
               style={{ width: "120px" }}
@@ -152,7 +178,7 @@ export const SeelenWegSettings = () => {
               onChange={(value) => patchWegConfig({ temporalItemsVisibility: value })}
             />
           </SettingsOption>
-          <SettingsOption>
+          <SettingsOption tip={t("weg.items.pinned_visibility_description")}>
             <div>{t("weg.items.pinned_visibility.label")}</div>
             <Select
               style={{ width: "120px" }}
@@ -175,7 +201,7 @@ export const SeelenWegSettings = () => {
 
       <SettingsGroup>
         <SettingsSubGroup label={t("weg.items.label")}>
-          <SettingsOption>
+          <SettingsOption tip={t("weg.items.size_description")}>
             <div>{t("weg.items.size")}</div>
             <InputNumber
               value={settings.size}
@@ -184,7 +210,7 @@ export const SeelenWegSettings = () => {
               max={128}
             />
           </SettingsOption>
-          <SettingsOption>
+          <SettingsOption tip={t("weg.items.gap_description")}>
             <div>{t("weg.items.gap")}</div>
             <InputNumber
               value={settings.spaceBetweenItems}
@@ -193,21 +219,21 @@ export const SeelenWegSettings = () => {
               max={40}
             />
           </SettingsOption>
-          <SettingsOption>
+          <SettingsOption tip={t("weg.items.show_window_title_description")}>
             <div>{t("weg.items.show_window_title")}</div>
             <Switch
               checked={settings.showWindowTitle}
               onChange={(value) => patchWegConfig({ showWindowTitle: value })}
             />
           </SettingsOption>
-          <SettingsOption>
+          <SettingsOption tip={t("weg.items.show_instance_counter_description")}>
             <div>{t("weg.items.show_instance_counter")}</div>
             <Switch
               checked={settings.showInstanceCounter}
               onChange={(value) => patchWegConfig({ showInstanceCounter: value })}
             />
           </SettingsOption>
-          <SettingsOption>
+          <SettingsOption tip={t("weg.items.split_windows_description")}>
             <div>{t("weg.items.split_windows")}</div>
             <Switch
               checked={settings.splitWindows}
@@ -220,6 +246,7 @@ export const SeelenWegSettings = () => {
       <SettingsGroup>
         <SettingsOption
           label={t("weg.items.middle_click_action.label")}
+          tip={t("weg.items.middle_click_action_description")}
           action={
             <Select
               style={{ width: "160px" }}
@@ -240,20 +267,21 @@ export const SeelenWegSettings = () => {
         />
       </SettingsGroup>
 
-      {devTools && (
-        <SettingsGroup>
-          <SettingsOption>
-            <b>{t("weg.show_end_task")}</b>
-            <Switch
-              checked={settings.showEndTask}
-              onChange={(value) => patchWegConfig({ showEndTask: value })}
-            />
-          </SettingsOption>
-        </SettingsGroup>
-      )}
+      <SettingsGroup>
+        {/* Not gated behind dev tools anymore: apps that ignore a close request (chat clients
+            minimizing to the tray, hung windows) can only be stopped with it, so users need to
+            be able to find it. */}
+        <SettingsOption tip={t("weg.show_end_task_description")}>
+          <b>{t("weg.show_end_task")}</b>
+          <Switch
+            checked={settings.showEndTask}
+            onChange={(value) => patchWegConfig({ showEndTask: value })}
+          />
+        </SettingsOption>
+      </SettingsGroup>
 
       <SettingsGroup>
-        <SettingsOption>
+        <SettingsOption tip={t("weg.import_from_taskbar_description")}>
           <div>{t("weg.import_from_taskbar.label")}</div>
           <Button onClick={handleImportTaskbarItems}>
             {t("weg.import_from_taskbar.button")}

@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router";
 
 import {
+  defaultWidgetEnabled,
   getMonitorWidgetConfig,
   getWidgetConfig,
   patchWidgetConfig as patchWidget,
@@ -50,7 +51,7 @@ function RootWidgetConfiguration({ widgetId, children }: Omit<Props, "monitorId"
   const widget = widgets.value.find((t) => t.id === widgetId);
 
   const rootConfig = getWidgetConfig(widgetId) || {
-    enabled: widget?.loader !== "Legacy" && !!widget?.metadata.bundled,
+    enabled: defaultWidgetEnabled(widgetId),
   };
   const instanceConfig = selectedInstance ? rootConfig.$instances?.[selectedInstance] : undefined;
 
@@ -105,7 +106,7 @@ function RootWidgetConfiguration({ widgetId, children }: Omit<Props, "monitorId"
       )}
 
       <SettingsGroup>
-        <SettingsOption>
+        <SettingsOption tip={t("widget.enable_description")}>
           <b>{t("widget.enable")}</b>
           <Switch
             checked={fullConfigPatch.enabled}
@@ -114,7 +115,7 @@ function RootWidgetConfiguration({ widgetId, children }: Omit<Props, "monitorId"
             }}
           />
         </SettingsOption>
-        <SettingsOption>
+        <SettingsOption tip={t("widget.reset_description")}>
           <b>{t("reset_configurations")}</b>
           <Button onClick={() => resetWidgetConfig(widgetId)}>
             <Icon iconName="RiResetLeftLine" />
@@ -124,13 +125,13 @@ function RootWidgetConfiguration({ widgetId, children }: Omit<Props, "monitorId"
 
       {widget.instances === "Multiple" && (
         <SettingsGroup>
-          <SettingsOption>
+          <SettingsOption tip={t("widget.default_instance_description")}>
             <b>{t("widget.default_instance")}</b>
             <span style={{ color: "var(--color-text-3)" }}>
               {t("widget.default_instance_hint")}
             </span>
           </SettingsOption>
-          <SettingsOption>
+          <SettingsOption tip={t("widget.extra_instances_description")}>
             <b>{t("widget.extra_instances")}</b>
             <WidgetInstanceSelector
               widgetId={widgetId}
@@ -171,7 +172,7 @@ function WidgetConfigOnMonitor({ widgetId, monitorId }: MonitorProps) {
   const widget = widgets.value.find((t) => t.id === widgetId);
 
   const rootConfig = getWidgetConfig(widgetId) || {
-    enabled: widget?.loader !== "Legacy" && !!widget?.metadata.bundled,
+    enabled: defaultWidgetEnabled(widgetId),
   };
   const monitorConfig = getMonitorWidgetConfig(monitorId, widgetId) || { enabled: true };
 
@@ -202,7 +203,7 @@ function WidgetConfigOnMonitor({ widgetId, monitorId }: MonitorProps) {
 
       {showToggleEnabled && (
         <SettingsGroup>
-          <SettingsOption>
+          <SettingsOption tip={t("widget.enable_for_monitor_description")}>
             <b>{t("widget.enable_for_monitor")}</b>
             <Switch
               checked={fullConfigPatch.enabled}
@@ -211,7 +212,7 @@ function WidgetConfigOnMonitor({ widgetId, monitorId }: MonitorProps) {
               }}
             />
           </SettingsOption>
-          <SettingsOption>
+          <SettingsOption tip={t("widget.reset_description")}>
             <b>{t("reset_configurations")}</b>
             <Button onClick={() => resetWidgetMonitorConfig(monitorId, widgetId)}>
               <Icon iconName="RiResetLeftLine" />

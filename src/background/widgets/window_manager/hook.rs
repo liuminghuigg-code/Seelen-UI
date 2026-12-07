@@ -34,6 +34,7 @@ impl WindowManagerV2 {
 
         // not resized — only dragged/moved
         if initial_width == new_width && initial_height == new_height {
+            let moved = initial_rect.left != end_rect.left || initial_rect.top != end_rect.top;
             let drag_behavior = FULL_STATE.load().settings.by_widget.wm.drag_behavior;
             if drag_behavior == WmDragBehavior::Swap {
                 let current_rect = window.inner_rect()?;
@@ -49,30 +50,89 @@ impl WindowManagerV2 {
                     }
                 }
             }
+
+            // A lone tiled window has nothing to swap or sort with, so the drag would be undone
+            // by the next re-tiling. Let it leave the layout and stay where it was dropped, the
+            // same way a Windows window is dragged out of a maximized state.
+            if moved && state.tiled_windows_count(window) <= 1 {
+                Self::detach_to_floating(&mut state, window)?;
+            }
             return Ok(());
         }
 
-        if initial_width != new_width {
+        let width_axis = if end_rect.left == initial_rect.left {
+            Axis::Right
+        } else {
+            Axis::Left
+        };
+        let height_axis = if end_rect.top == initial_rect.top {
+            Axis::Bottom
+        } else {
+            Axis::Top
+        };
+
+        let resizes_width = initial_width != new_width;
+        let resizes_height = initial_height != new_height;
+
+        // Dragging a window to the screen top edge maximizes it: the OS reports a size change, but
+        // the window was not resized into a smaller shape. Leave those to the layout, otherwise a
+        // maximize would silently turn the window into a floating one.
+        const MAXIMIZE_TOLERANCE: i32 = 2;
+        if let Ok(monitor_rect) = window.monitor().rect() {
+            let is_maximized = end_rect.left <= monitor_rect.left + MAXIMIZE_TOLERANCE
+                && end_rect.top <= monitor_rect.top + MAXIMIZE_TOLERANCE
+                && end_rect.right >= monitor_rect.right - MAXIMIZE_TOLERANCE
+                && end_rect.bottom >= monitor_rect.bottom - MAXIMIZE_TOLERANCE;
+            if is_maximized {
+                return Ok(());
+            }
+        }
+
+        // The layout can only absorb a resize by trading space with a sibling. A window alone on
+        // the axis, or an outer edge with no neighbour on the dragged side, has nothing to trade
+        // with; the OS has already resized it under the cursor, so detaching it keeps that size
+        // instead of snapping it back. This is what makes a tiled window resizable like a normal
+        // Windows window when it fills the workspace.
+        if (resizes_width && !state.can_resize(window, width_axis))
+            || (resizes_height && !state.can_resize(window, height_axis))
+        {
+            Self::detach_to_floating(&mut state, window)?;
+            return Ok(());
+        }
+
+        if resizes_width {
             let percentage_diff = (new_width - initial_width) / initial_width * 100.0;
-            let axis = if end_rect.left == initial_rect.left {
-                Axis::Right
-            } else {
-                Axis::Left
-            };
-            state.update_size(window, axis, percentage_diff, true)?;
+            state.update_size(window, width_axis, percentage_diff, true)?;
             log::trace!("window width changed by: {percentage_diff}%");
         }
 
-        if initial_height != new_height {
+        if resizes_height {
             let percentage_diff = (new_height - initial_height) / initial_height * 100.0;
-            let axis = if end_rect.top == initial_rect.top {
-                Axis::Bottom
-            } else {
-                Axis::Top
-            };
-            state.update_size(window, axis, percentage_diff, true)?;
+            state.update_size(window, height_axis, percentage_diff, true)?;
             log::trace!("window height changed by: {percentage_diff}%");
         }
+        Ok(())
+    }
+
+    /// Detaches a tiled window from the layout, keeping the rect the OS gave it.
+    ///
+    /// Used when the user drags a resize edge the layout cannot honor: the window keeps the size
+    /// it was resized to and floats from then on, so it can be moved and resized freely like a
+    /// regular Windows window. Nothing else changes position, the siblings are re-tiled.
+    fn detach_to_floating(state: &mut TwmState, window: &Window) -> Result<()> {
+        let Some(workspace_id) = state
+            .state
+            .workspaces
+            .iter()
+            .find(|(_, tree)| tree.contains(window.handle()))
+            .map(|(id, _)| id.clone())
+        else {
+            return Ok(());
+        };
+
+        state.remove(window);
+        state.add_to_floating(window, &workspace_id);
+        TwmState::send(TwmStateEvent::Changed);
         Ok(())
     }
 

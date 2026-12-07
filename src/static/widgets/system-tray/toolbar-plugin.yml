@@ -7,4 +7,6 @@ target: "@seelen/fancy-toolbar"
 plugin:
   scopes:
     - Tray
+    # the window list is used to preview the windows of the icon's app on hover
+    - Windows
   template: !include toolbar-plugin.js

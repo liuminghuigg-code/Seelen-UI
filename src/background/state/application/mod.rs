@@ -93,6 +93,7 @@ impl AppSettings {
     /// be loaded in parallel.
     pub fn complete_initialization(&mut self, resources: &ResourceManager) {
         self.migration_v2_5_0(resources).log_error();
+        self.migrate_date_format();
         self.sanitize_wallpaper_collections(resources);
     }
 

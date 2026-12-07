@@ -61,13 +61,20 @@ Settings.onChange((s) => {
 
 $effect.root(() => {
   $effect(() => {
+    // A fullscreen app covers the whole display: keeping the desktop padding would leave a
+    // visible border of wallpaper around it, which looks broken next to the native shell.
+    const isFullscreen = interactables.value.some(
+      (w) => w.isFullscreen && !w.isIconic && w.monitor === Widget.getCurrent().decoded.monitorId,
+    );
+    const inset = (value: number) => (isFullscreen ? 0 : value);
+
     const sheet = new RuntimeStyleSheet("@config/window-manager");
-    sheet.addVariable("--config-padding", `${settings.workspacePadding}px`);
+    sheet.addVariable("--config-padding", `${inset(settings.workspacePadding)}px`);
     sheet.addVariable("--config-containers-gap", `${settings.workspaceGap}px`);
-    sheet.addVariable("--config-margin-top", `${settings.workspaceMargin.top}px`);
-    sheet.addVariable("--config-margin-left", `${settings.workspaceMargin.left}px`);
-    sheet.addVariable("--config-margin-right", `${settings.workspaceMargin.right}px`);
-    sheet.addVariable("--config-margin-bottom", `${settings.workspaceMargin.bottom}px`);
+    sheet.addVariable("--config-margin-top", `${inset(settings.workspaceMargin.top)}px`);
+    sheet.addVariable("--config-margin-left", `${inset(settings.workspaceMargin.left)}px`);
+    sheet.addVariable("--config-margin-right", `${inset(settings.workspaceMargin.right)}px`);
+    sheet.addVariable("--config-margin-bottom", `${inset(settings.workspaceMargin.bottom)}px`);
     sheet.addVariable("--config-border-offset", `${settings.border.offset}px`);
     sheet.addVariable("--config-border-width", `${settings.border.width}px`);
     sheet.applyToDocument();

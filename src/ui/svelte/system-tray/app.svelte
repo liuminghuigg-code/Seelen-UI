@@ -23,6 +23,8 @@
     ),
   );
 
+  const isGrid = $derived(gState.layout === "grid");
+
   // Workaround for https://github.com/clauderic/dnd-kit/issues/2112
   const manager = createDragDropManager();
   onDestroy(() => manager.destroy());
@@ -72,10 +74,13 @@
   }
 </script>
 
-<div class={["slu-std-popover", "system-tray"]}>
+<div
+  class={["slu-std-popover", "system-tray"]}
+  data-layout={isGrid ? "grid" : "list"}
+>
   <DragDropProvider {manager} onDragOver={handleDragOver} onDragEnd={handleDragEnd}>
     {#each itemsSnapshop as item, index (item.sessionId)}
-      <TrayEntry {item} {index} />
+      <TrayEntry {item} {index} grid={isGrid} />
     {/each}
   </DragDropProvider>
 </div>

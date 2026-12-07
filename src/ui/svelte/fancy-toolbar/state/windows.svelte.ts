@@ -40,6 +40,18 @@ const _isTbOverlapped = $derived.by(() => {
   return false;
 });
 
+/**
+ * Whether a fullscreen app is on this toolbar's monitor.
+ *
+ * A fullscreen window covers the whole screen, so it is the state that matters for hiding the
+ * bar, not whether it happens to overlap the bar's hitbox.
+ */
+const _isFullscreenOnMonitor = $derived(
+  interactables.value.some(
+    (w) => w.isFullscreen && !w.isIconic && w.monitor === widget.decoded.monitorId,
+  ),
+);
+
 const _currentMonitorMaximizedColors = $derived.by((): UserAppWindowColors | null => {
   const monitorId = widget.decoded.monitorId;
   const maximized = interactables.value
@@ -60,6 +72,11 @@ class WindowsState {
 
   get isTbOverlapped() {
     return _isTbOverlapped;
+  }
+
+  /** Whether a fullscreen app is currently on the monitor of this toolbar. */
+  get isFullscreenOnMonitor() {
+    return _isFullscreenOnMonitor;
   }
 }
 

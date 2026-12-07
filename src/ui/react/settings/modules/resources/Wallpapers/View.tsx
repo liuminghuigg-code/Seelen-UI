@@ -77,6 +77,7 @@ export function SingleWallpaperView() {
       <SettingsGroup>
         <SettingsOption
           label={t("reset_all_to_default")}
+          tip={t("reset_all_to_default_description")}
           action={
             <Button onClick={onReset}>
               <Icon iconName="RiResetLeftLine" />
@@ -87,6 +88,7 @@ export function SingleWallpaperView() {
 
       <SettingsGroup>
         <SettingsOption
+          tip={t("wall.playlist_description")}
           label={t("wall.playback")}
           action={
             <Select
@@ -100,6 +102,7 @@ export function SingleWallpaperView() {
         />
 
         <SettingsOption
+          tip={t("wall.flipHorizontal_description")}
           label={t("wall.flipHorizontal")}
           action={
             <Switch
@@ -112,6 +115,7 @@ export function SingleWallpaperView() {
         />
 
         <SettingsOption
+          tip={t("wall.flipVertical_description")}
           label={t("wall.flipVertical")}
           action={
             <Switch
@@ -124,6 +128,7 @@ export function SingleWallpaperView() {
         />
 
         <SettingsOption
+          tip={t("wall.blur_description")}
           label={t("wall.blur")}
           action={
             <Slider
@@ -138,6 +143,7 @@ export function SingleWallpaperView() {
         />
 
         <SettingsOption
+          tip={t("wall.objectFit_description")}
           label={t("wall.objectFit")}
           action={
             <Select
@@ -155,6 +161,7 @@ export function SingleWallpaperView() {
         />
 
         <SettingsOption
+          tip={t("wall.objectPosition_description")}
           label={t("wall.objectPosition")}
           action={
             <Select
@@ -174,6 +181,7 @@ export function SingleWallpaperView() {
         />
 
         <SettingsOption
+          tip={t("wall.saturation_description")}
           label={t("wall.saturation")}
           action={
             <Slider
@@ -189,6 +197,7 @@ export function SingleWallpaperView() {
         />
 
         <SettingsOption
+          tip={t("wall.contrast_description")}
           label={t("wall.contrast")}
           action={
             <Slider
@@ -208,6 +217,7 @@ export function SingleWallpaperView() {
         <SettingsSubGroup
           label={
             <SettingsOption
+              tip={t("wall.withOverlay_description")}
               label={t("wall.withOverlay")}
               action={
                 <Switch
@@ -221,6 +231,7 @@ export function SingleWallpaperView() {
           }
         >
           <SettingsOption
+            tip={t("wall.overlayMixBlendMode_description")}
             label={t("wall.overlayMixBlendMode")}
             action={
               <Select
@@ -253,6 +264,7 @@ export function SingleWallpaperView() {
           />
 
           <SettingsOption
+            tip={t("wall.overlayColor_description")}
             label={t("wall.overlayColor")}
             action={
               <ColorPicker
@@ -270,6 +282,7 @@ export function SingleWallpaperView() {
       {SUPPORTED_VIDEO_WALLPAPER_EXTENSIONS.some((ext) => editingWallpaper.filename?.toLowerCase()?.endsWith(ext)) && (
         <SettingsGroup>
           <SettingsOption
+            tip={t("wall.muted_description")}
             label={t("wall.muted")}
             action={
               <Switch

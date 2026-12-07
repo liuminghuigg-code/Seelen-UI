@@ -113,6 +113,22 @@ impl AppSettings {
         Ok(())
     }
 
+    /// Replaces the old default date format with a 24-hour one that spells the weekday in full.
+    ///
+    /// Only the previous built-in default is upgraded, so a format the user picked themselves is
+    /// left untouched. The old default was `ddd D MMM, hh:mm A`: an abbreviated weekday and a
+    /// 12-hour clock with an AM/PM marker, which reads oddly in most locales.
+    const OLD_DEFAULT_DATE_FORMAT: &'static str = "ddd D MMM, hh:mm A";
+    const NEW_DEFAULT_DATE_FORMAT: &'static str = "dddd MMM D HH:mm";
+
+    pub(super) fn migrate_date_format(&mut self) -> bool {
+        if self.settings.date_format.trim() != Self::OLD_DEFAULT_DATE_FORMAT {
+            return false;
+        }
+        self.settings.date_format = Self::NEW_DEFAULT_DATE_FORMAT.to_owned();
+        true
+    }
+
     /// Sanitize wallpaper collections to remove non-existent wallpaper IDs
     pub(super) fn sanitize_wallpaper_collections(&mut self, resources: &ResourceManager) -> bool {
         let mut changed = false;

@@ -10,6 +10,7 @@ hidden: true
 settings:
   - type: select
     key: defaultView
+    description: !extend i18n/settings/default-view-description.yml
     label: !extend i18n/settings/default-view.yml
     options:
       - label: !extend i18n/settings/default-view-favorites.yml
@@ -20,6 +21,24 @@ settings:
         value: all
         icon: TbLayoutList
     defaultValue: favorites
+
+  - type: number
+    key: menuHeight
+    label: !extend i18n/settings/menu-height.yml
+    description: !extend i18n/settings/menu-height-description.yml
+    min: 400
+    max: 1600
+    step: 20
+    defaultValue: 720
+
+  - type: number
+    key: verticalGap
+    label: !extend i18n/settings/vertical-gap.yml
+    description: !extend i18n/settings/vertical-gap-description.yml
+    min: 0
+    max: 96
+    step: 2
+    defaultValue: 8
 shortcuts:
   - id: apps-menu-toggle
     command: ["widget", "trigger", "${self.id}"]

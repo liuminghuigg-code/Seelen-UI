@@ -126,6 +126,7 @@ export function ThemeView() {
       <SettingsGroup>
         <SettingsOption
           label={t("reset_all_to_default")}
+          tip={t("reset_configurations")}
           action={
             <Button onClick={handleReset}>
               <Icon iconName="RiResetLeftLine" />

@@ -33,6 +33,7 @@ export function PerformanceSettings() {
     <SettingsGroup>
       <SettingsSubGroup label={t("general.performance_mode.label")}>
         <SettingsOption
+          tip={t("general.performance_mode_plugged_description")}
           label={t("general.performance_mode.plugged")}
           action={
             <Select
@@ -43,6 +44,7 @@ export function PerformanceSettings() {
           }
         />
         <SettingsOption
+          tip={t("general.performance_mode_on_battery_description")}
           label={t("general.performance_mode.on_battery")}
           action={
             <Select
@@ -53,6 +55,7 @@ export function PerformanceSettings() {
           }
         />
         <SettingsOption
+          tip={t("general.performance_mode_on_energy_saver_description")}
           label={t("general.performance_mode.on_energy_saver")}
           action={
             <Select

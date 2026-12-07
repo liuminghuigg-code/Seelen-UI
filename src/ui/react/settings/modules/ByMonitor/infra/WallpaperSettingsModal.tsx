@@ -56,6 +56,7 @@ export function WallpaperSettingsModal({ monitorId, title }: Props) {
         <SettingsGroup>
           <SettingsOption
             label={t("wall.monitor_collection")}
+            tip={t("wall.monitor_collection_description")}
             action={
               <WallpaperCollectionSelector
                 style={{ width: 200 }}

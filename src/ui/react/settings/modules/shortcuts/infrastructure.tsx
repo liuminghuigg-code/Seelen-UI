@@ -46,6 +46,7 @@ export function Shortcuts() {
           action={<Switch value={enabled} onChange={setShortcutsEnabled} />}
         />
         <SettingsOption
+          tip={t("shortcuts.reset_description")}
           label={t("shortcuts.reset")}
           action={
             <Button onClick={resetShortcuts}>

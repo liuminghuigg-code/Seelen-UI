@@ -3,6 +3,7 @@ import type { ContextMenu, ContextMenuItem, UserAppWindow, WidgetId } from "@see
 import type { AppOrFileWegItem } from "./types.ts";
 import { dockStateActions } from "./state/items.svelte.ts";
 import { fullSettings } from "./state/settings.svelte.ts";
+import { getWindowsForItem, windowsState } from "./state/windows.svelte.ts";
 import { iconPackManager } from "libs/ui/svelte/components/Icon/index.ts";
 import { prefersDarkColorScheme } from "libs/ui/svelte/runes/DarkMode.svelte.ts";
 
@@ -11,6 +12,31 @@ const onAppMenuClick = "weg::app_menu_click";
 
 let pendingAppItem: AppOrFileWegItem | null = null;
 let pendingAppWindows: UserAppWindow[] = [];
+
+/**
+ * Windows of the item as they are right now.
+ *
+ * The menu is built from a snapshot taken when it opens, but a window can be closed, recreated
+ * or moved while it is open. Acting on the snapshot then targets identities that no longer
+ * exist, and the action silently does nothing — which is why closing an app from the menu
+ * sometimes appeared to be ignored.
+ */
+function currentWindowsOf(item: AppOrFileWegItem): UserAppWindow[] {
+  // Same grouping the menu used to build its labels, taken fresh at click time.
+  return getWindowsForItem(item, windowsState.dockWindows);
+}
+
+/** Runs a per-window action, reporting failures instead of dropping them like a bare forEach. */
+function forEachWindow(
+  windows: UserAppWindow[],
+  action: (window: UserAppWindow) => Promise<unknown>,
+): void {
+  for (const window of windows) {
+    action(window).catch((error) => {
+      console.error(`Failed to handle window "${window.title}":`, error);
+    });
+  }
+}
 
 Widget.self.webview.listen(onAppMenuClick, ({ payload }) => {
   const { key } = payload as { key: string };
@@ -35,9 +61,9 @@ Widget.self.webview.listen(onAppMenuClick, ({ payload }) => {
   } else if (key === "copy_hwnd") {
     navigator.clipboard.writeText(JSON.stringify(windows.map((w) => w.id.split("_")[0])));
   } else if (key === "close") {
-    windows.forEach((w) => invoke(SeelenCommand.WegCloseApp, { id: w.id }));
+    forEachWindow(currentWindowsOf(item), (w) => invoke(SeelenCommand.WegCloseApp, { id: w.id }));
   } else if (key === "kill") {
-    windows.forEach((w) => invoke(SeelenCommand.WegKillApp, { id: w.id }));
+    forEachWindow(currentWindowsOf(item), (w) => invoke(SeelenCommand.WegKillApp, { id: w.id }));
   } else if (key === "edit_app_icon") {
     const entry = iconPackManager.value.getIconEntry({ path: item.path, umid: item.umid });
     invoke(SeelenCommand.TriggerWidget, {

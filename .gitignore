@@ -18,3 +18,11 @@ rustc-ice-*.txt
 CLAUDE.md
 GEMINI.md
 .claude
+# windows null device artifact
+nul
+
+# assistant workspace notes
+.workbuddy/
+
+# jetbrains project files
+.idea/

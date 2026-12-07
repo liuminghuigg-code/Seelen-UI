@@ -113,11 +113,18 @@
 
   function onClosePreview(e: MouseEvent, hwnd: string): void {
     e.stopPropagation();
-    invoke(SeelenCommand.WegCloseApp, { id: hwnd });
+    // Reported instead of dropped: a close that is refused used to look like a dead button.
+    invoke(SeelenCommand.WegCloseApp, { id: hwnd }).catch((error) =>
+      console.error("Failed to close the window:", error)
+    );
   }
 
   function onAuxClickPreview(e: MouseEvent, hwnd: string): void {
-    if (e.button === 1) invoke(SeelenCommand.WegCloseApp, { id: hwnd });
+    if (e.button === 1) {
+      invoke(SeelenCommand.WegCloseApp, { id: hwnd }).catch((error) =>
+        console.error("Failed to close the window:", error)
+      );
+    }
   }
 
   onMount(() => {
@@ -176,7 +183,11 @@
   });
 </script>
 
-<div bind:this={container} class="weg-item-preview-container slu-std-popover">
+<div
+  bind:this={container}
+  class="weg-item-preview-container slu-std-popover"
+  data-variant={previewState.variant}
+>
   <div bind:this={list} class="weg-item-preview-list" onscroll={invalidate}>
     {#each previewState.currentInteractables as win (win.id)}
       {@const preview = previewState.previews.value[win.id]}

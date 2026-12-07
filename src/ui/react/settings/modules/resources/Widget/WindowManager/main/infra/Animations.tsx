@@ -15,6 +15,7 @@ export function WmAnimationsSettings() {
       <SettingsSubGroup
         label={
           <SettingsOption
+            tip={t("wm.anims_enable_description")}
             label={t("wm.animations.enable")}
             action={
               <Switch
@@ -31,6 +32,7 @@ export function WmAnimationsSettings() {
         }
       >
         <SettingsOption
+          tip={t("wm.anims_duration_description")}
           label={t("wm.animations.duration")}
           action={
             <InputNumber
@@ -48,6 +50,7 @@ export function WmAnimationsSettings() {
           }
         />
         <SettingsOption
+          tip={t("wm.anims_ease_description")}
           label={t("wm.animations.ease_function")}
           action={
             <Select

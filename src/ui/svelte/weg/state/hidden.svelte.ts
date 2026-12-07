@@ -50,8 +50,15 @@ $effect.root(() => {
       return;
     }
 
-    const { delayToHide, delayToShow, hideMode, position } = settingsState;
+    const { delayToHide, delayToShow, position } = settingsState;
     const isMouseOverEdge = systemState.mouseAtEdge === position;
+
+    // A fullscreen app covers the whole screen and the native shell hides its taskbar, so the
+    // dock hides too — unless the user turned that off — and comes back when the cursor reaches
+    // the screen edge, which is the same reveal the "always hidden" mode uses.
+    const hideMode = settingsState.hideOnFullscreen && windowsState.isFullscreenOnMonitor
+      ? HideMode.Always
+      : settingsState.hideMode;
 
     let hidden = false;
     let flush = false;

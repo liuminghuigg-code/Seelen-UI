@@ -79,7 +79,7 @@ export function Identifier({ identifier, onChange, onRemove }: Props) {
   return (
     <SettingsGroup>
       {onRemove && (
-        <SettingsOption>
+        <SettingsOption tip={t("apps_configurations.identifier_remove_description")}>
           <span>{t("apps_configurations.identifier.remove")}</span>
           <Button
             type="text"
@@ -91,11 +91,11 @@ export function Identifier({ identifier, onChange, onRemove }: Props) {
           </Button>
         </SettingsOption>
       )}
-      <SettingsOption>
+      <SettingsOption tip={t("apps_configurations.identifier_id_description")}>
         <span>{t("apps_configurations.identifier.id")}</span>
         <Input value={id} onChange={onChangeId} />
       </SettingsOption>
-      <SettingsOption>
+      <SettingsOption tip={t("apps_configurations.identifier_kind_description")}>
         <span>{t("apps_configurations.identifier.kind")}</span>
         <Select
           value={kind}
@@ -107,7 +107,7 @@ export function Identifier({ identifier, onChange, onRemove }: Props) {
           onSelect={onSelectKind}
         />
       </SettingsOption>
-      <SettingsOption>
+      <SettingsOption tip={t("apps_configurations.identifier_matching_strategy_description")}>
         <span>{t("apps_configurations.identifier.matching_strategy")}</span>
         <Select
           value={matchingStrategy}
@@ -119,14 +119,14 @@ export function Identifier({ identifier, onChange, onRemove }: Props) {
           onSelect={onSelectMatchingStrategy}
         />
       </SettingsOption>
-      <SettingsOption>
+      <SettingsOption tip={t("apps_configurations.identifier_negation_description")}>
         <span>{t("apps_configurations.identifier.negation")}</span>
         <Switch value={identifier.negation} onChange={onChangeNegation} />
       </SettingsOption>
 
       <hr />
 
-      <SettingsOption>
+      <SettingsOption tip={t("apps_configurations.identifier_and_description")}>
         <b>{t("apps_configurations.identifier.and")}</b>
         <Button type="dashed" onClick={onAddAndItem}>
           {t("apps_configurations.identifier.add_block")}
@@ -141,7 +141,7 @@ export function Identifier({ identifier, onChange, onRemove }: Props) {
         />
       ))}
 
-      <SettingsOption>
+      <SettingsOption tip={t("apps_configurations.identifier_or_description")}>
         <b>{t("apps_configurations.identifier.or")}</b>
         <Button type="dashed" onClick={onAddOrItem}>
           {t("apps_configurations.identifier.add_block")}

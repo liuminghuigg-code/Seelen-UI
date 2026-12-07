@@ -44,6 +44,11 @@ const EvaluatedButtonPropsSchema = z.object({
   onDoubleClick: z.string().nullish(),
   onAuxClick: z.string().nullish(),
   onContextMenu: z.string().nullish(),
+  /**
+   * Windows to preview while the cursor rests on the button, used by the tray icons to show
+   * their windows on hover. Empty/absent means no preview.
+   */
+  previewHwnds: z.array(z.string()).nullish(),
 });
 
 export type EvaluatedGroupProps = z.infer<typeof EvaluatedGroupPropsSchema>;

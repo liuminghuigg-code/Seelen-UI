@@ -17,7 +17,9 @@
 }
 
 .ft-bar {
-  background-color: oklch(from var(--slu-std-bg-color) l c h / 0.9);
+  // `--config-alpha` is resolved by the widget from the transparency settings; this
+  // fallback keeps the theme default when the variable is not set.
+  background-color: oklch(from var(--slu-std-bg-color) l c h / var(--config-alpha, 0.9));
 
   &[data-has-margin="true"] {
     border-radius: calc((var(--config-item-size) + var(--config-padding) * 2) * 0.3);

@@ -11,6 +11,7 @@ lazy: true
 settings:
   - type: select
     key: displayNameSource
+    description: !extend i18n/settings/display-name-source-description.yml
     label: !extend i18n/settings/display-name-source.yml
     options:
       - label: !extend i18n/settings/display-name-source-profile-name.yml

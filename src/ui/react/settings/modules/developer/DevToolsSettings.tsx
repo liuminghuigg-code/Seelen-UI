@@ -50,11 +50,11 @@ export function DevToolsSettings() {
     <>
       <SettingsGroup>
         <SettingsSubGroup label={t("devtools.app_folders")}>
-          <SettingsOption>
+          <SettingsOption tip={t("devtools.install_folder_description")}>
             <span>{t("devtools.install_folder")}</span>
             <Button onClick={openInstallFolder}>{t("open")}</Button>
           </SettingsOption>
-          <SettingsOption>
+          <SettingsOption tip={t("devtools.data_folder_description")}>
             <span>{t("devtools.data_folder")}</span>
             <Button onClick={openDataFolder}>{t("open")}</Button>
           </SettingsOption>
@@ -62,18 +62,18 @@ export function DevToolsSettings() {
       </SettingsGroup>
 
       <SettingsGroup>
-        <SettingsOption>
+        <SettingsOption tip={t("devtools.settings_file_description")}>
           <span>{t("devtools.settings_file")}</span>
           <Button onClick={openSettingsFile}>{t("open")}</Button>
         </SettingsOption>
-        <SettingsOption>
+        <SettingsOption tip={t("devtools.custom_config_file_description")}>
           <span>{t("devtools.custom_config_file")}:</span>
           <Button onClick={LoadCustomConfigFile}>{t("devtools.load")}</Button>
         </SettingsOption>
       </SettingsGroup>
 
       <SettingsGroup>
-        <SettingsOption>
+        <SettingsOption tip={t("devtools.simulate_dialog_description")}>
           <span>{t("devtools.simulate_dialog.label")}</span>
           <Button onClick={onSimulateDialog}>{t("devtools.simulate_dialog.trigger")}</Button>
         </SettingsOption>

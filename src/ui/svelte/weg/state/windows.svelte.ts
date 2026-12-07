@@ -77,6 +77,18 @@ const _isDockOverlapped = $derived.by(() => {
   return false;
 });
 
+/**
+ * Whether a fullscreen app is on this dock's monitor.
+ *
+ * A fullscreen window covers the whole screen, so it is the state that matters for hiding the
+ * dock, not whether it happens to overlap the dock's hitbox.
+ */
+const _isFullscreenOnMonitor = $derived(
+  interactables.value.some(
+    (w) => w.isFullscreen && !w.isIconic && w.monitor === widget.decoded.monitorId,
+  ),
+);
+
 class WindowsState {
   get dockWindows() {
     return _dockWindows;
@@ -92,6 +104,11 @@ class WindowsState {
 
   get isDockOverlapped() {
     return _isDockOverlapped;
+  }
+
+  /** Whether a fullscreen app is currently on the monitor of this dock. */
+  get isFullscreenOnMonitor() {
+    return _isFullscreenOnMonitor;
   }
 }
 

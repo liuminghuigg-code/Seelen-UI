@@ -50,6 +50,34 @@
         font-weight: 600;
       }
 
+      .help {
+        padding: 0;
+        border: none;
+        background: transparent;
+        color: var(--color-gray-500);
+        cursor: help;
+        line-height: 0;
+        display: flex;
+        align-items: center;
+
+        &:hover,
+        &:focus-visible {
+          color: var(--color-blue-500);
+        }
+
+        &:focus-visible {
+          outline: 2px solid var(--system-accent-color);
+          outline-offset: 2px;
+          border-radius: var(--radius-full);
+        }
+      }
+
+      .labelWithHelp {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--spacing-2xs);
+      }
+
       .description {
         color: var(--color-gray-600);
         font-size: 0.8rem;

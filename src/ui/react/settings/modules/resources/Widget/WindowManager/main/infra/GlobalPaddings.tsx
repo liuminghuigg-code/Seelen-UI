@@ -68,14 +68,14 @@ export function WindowManagerSpacingSettings(
   return (
     <SettingsGroup>
       {onClear && (
-        <SettingsOption>
+        <SettingsOption tip={t("wm.clear_paddings_description")}>
           <span>{t("header.labels.seelen_wm")}</span>
           <Button onClick={onClear}>
             <Icon iconName="IoTrash" size={14} />
           </Button>
         </SettingsOption>
       )}
-      <SettingsOption>
+      <SettingsOption tip={t("wm.space_between_containers_description")}>
         <b>{t("wm.space_between_containers")}</b>
         <InputNumber
           value={gap}
@@ -85,7 +85,7 @@ export function WindowManagerSpacingSettings(
           placeholder={t("inherit")}
         />
       </SettingsOption>
-      <SettingsOption>
+      <SettingsOption tip={t("wm.workspace_padding_description")}>
         <b>{t("wm.workspace_padding")}</b>
         <InputNumber
           value={padding}
@@ -96,7 +96,7 @@ export function WindowManagerSpacingSettings(
         />
       </SettingsOption>
       <SettingsSubGroup label={t("wm.workspace_offset")}>
-        <SettingsOption>
+        <SettingsOption tip={t("wm.sides_left_description")}>
           <span>{t("sides.left")}</span>
           <InputNumber
             value={margins?.left}
@@ -106,7 +106,7 @@ export function WindowManagerSpacingSettings(
             placeholder={t("inherit")}
           />
         </SettingsOption>
-        <SettingsOption>
+        <SettingsOption tip={t("wm.sides_top_description")}>
           <span>{t("sides.top")}</span>
           <InputNumber
             value={margins?.top}
@@ -116,7 +116,7 @@ export function WindowManagerSpacingSettings(
             placeholder={t("inherit")}
           />
         </SettingsOption>
-        <SettingsOption>
+        <SettingsOption tip={t("wm.sides_right_description")}>
           <span>{t("sides.right")}</span>
           <InputNumber
             value={margins?.right}
@@ -126,7 +126,7 @@ export function WindowManagerSpacingSettings(
             placeholder={t("inherit")}
           />
         </SettingsOption>
-        <SettingsOption>
+        <SettingsOption tip={t("wm.sides_bottom_description")}>
           <span>{t("sides.bottom")}</span>
           <InputNumber
             value={margins?.bottom}

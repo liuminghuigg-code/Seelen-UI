@@ -1,6 +1,7 @@
 action:
   confirm: Are you sure?
   confirm_body: This action cannot be undone.
+about_setting: What this setting does
 apps_configurations:
   app:
     bindings: Binding (note both options are required)
@@ -65,6 +66,18 @@ apps_configurations:
   new: New
   search: Search
   swap: Swap
+  identifier_id_description: Value matched against the window, its process or its title, depending on the strategy below.
+  identifier_kind_description: "Which part of the window is compared: its title, class, process or executable path."
+  identifier_matching_strategy_description: How the value above is compared, for example taken as-is or matched as a regex.
+  identifier_negation_description: Invert the rule, so it matches when the value does NOT match.
+  app_name_description: Name shown in this list to identify the configuration.
+  app_category_description: Group used to organize configurations in this list.
+  app_monitor_description: Monitor where the configuration applies, or any monitor.
+  app_workspace_description: Virtual desktop where the configuration applies, or any desktop.
+  identifier_and_description: Require both this and the next rule to match.
+  identifier_or_description: Match when either this or the next rule matches.
+  identifier_remove_description: Delete this rule from the identifier.
+
 cancel: Cancel
 close: Close
 delete: Delete
@@ -114,6 +127,12 @@ devtools:
     status: Status
     tab: Widgets
     widget_id: Widget ID
+  install_folder_description: Open the folder where Seelen UI is installed.
+  data_folder_description: Open the folder where Seelen UI stores its data and widget files.
+  settings_file_description: Open the settings file in your default editor.
+  custom_config_file_description: Load a settings file to preview it without replacing your current configuration.
+  simulate_dialog_description: Show a sample dialog to check how widgets render on this machine.
+
 discord_banner:
   message: >-
     Connect with other Seelen UI users, get help, share themes, and stay up to
@@ -140,6 +159,10 @@ extras:
     The application and WebView2 Runtime versions are fixed. This means that the
     application will not receive updates and the WebView2 Runtime will not be
     automatically updated with Windows updates.
+  version_description: The installed version of Seelen UI. This row only reports it, nothing to configure.
+  relaunch_description: Restart Seelen UI to apply pending changes.
+  exit_description: Close Seelen UI and return to the default Windows desktop.
+
 general:
   accent_color: Accent color
   date_format: Date format
@@ -184,6 +207,14 @@ general:
   theme:
     available: Available Themes
     selected: Active Themes
+  startup_description: Start Seelen UI automatically when you sign in to Windows.
+  language_description: Language used by Seelen UI and its widgets.
+  start_of_week_description: First day of the week in the calendar widget.
+  performance_mode_plugged_description: Performance mode used while the device is plugged in.
+  performance_mode_on_battery_description: Performance mode used while running on battery.
+  performance_mode_on_energy_saver_description: Performance mode used while Windows energy saver is on.
+  accent_color_description: Color used for highlights and controls. Follows the Windows accent color by default.
+
 global: Global
 header:
   labels:
@@ -221,6 +252,7 @@ open: Open
 quit: Quit
 remove: Remove
 reset_all_to_default: Reset all to default values
+reset_all_to_default_description: "Restore every theme setting on this page to its default value."
 reset_configurations: Reset configurations
 reset_to_default: Reset to default value
 resources:
@@ -295,6 +327,9 @@ shortcuts:
     switch_workspace: Switch to Workspace {{0}}
   readonly_tooltip: This is a read-only shortcut
   reset: Reset to Defaults
+  enable_description: Turn all keyboard shortcuts of Seelen UI on or off.
+  reset_description: Restore every shortcut to its default keys.
+
 sides:
   bottom: Bottom
   left: Left
@@ -316,10 +351,26 @@ toolbar:
   margin: Margin Size
   padding: Padding Size
   placeholder: {}
+  item_size_description: Size of the icons and widgets shown on the toolbar, in pixels.
+  padding_description: Inner spacing above and below the toolbar content.
+  margin_description: Free space kept between the toolbar and the screen edge.
+  dock_side_description: Screen edge where the toolbar is placed.
+  auto_hide_description: Hide the toolbar when it is not in use and reveal it on hover.
+  delay_to_show_description: How long the cursor must rest on the screen edge before the toolbar appears, in milliseconds.
+  delay_to_hide_description: How long the toolbar waits after the cursor leaves before hiding, in milliseconds.
+  transparent: "Transparent background"
+  transparent_description: "Draw the toolbar without its own background, so the wallpaper shows through."
+  transparency: "Background strength"
+  transparency_description: "How strong the background is while transparent: 0 is invisible, 100 is fully opaque."
+  hide_on_fullscreen: "Hide on fullscreen"
+  hide_on_fullscreen_description: "Hide the toolbar while a fullscreen app is open. Move the cursor to the screen edge to bring it back."
+
 update:
   available: Update Available!
   channel: Update Channel
   downloading: Downloading...
+  channel_description: "Release channel to receive updates from: stable is safer, nightly is newer."
+
 wall:
   blur: Blur
   cancel: Cancel
@@ -380,6 +431,31 @@ wall:
   wallpapers: Wallpapers
   wallpapers_and_collections: Wallpapers & Collections
   withOverlay: With Overlay
+  playlist_description: Play the wallpapers of the collection in order instead of picking one at random.
+  flipHorizontal_description: Mirror the wallpaper horizontally.
+  flipVertical_description: Mirror the wallpaper vertically.
+  blur_description: Blur applied to animated wallpapers to reduce visual noise.
+  objectFit_description: How the image fills the screen when its aspect ratio does not match the monitor.
+  objectPosition_description: Which part of the image stays visible when it is cropped to fit the screen.
+  saturation_description: Color saturation applied to animated wallpapers.
+  contrast_description: Contrast applied to animated wallpapers.
+  withOverlay_description: Draw a colored layer over the wallpaper to make desktop content easier to read.
+  overlayMixBlendMode_description: How the overlay color blends with the wallpaper.
+  overlayColor_description: Color of the layer drawn over the wallpaper.
+  muted_description: Mute the audio of video wallpapers.
+  wallpapers_and_collections_description: Open the wallpaper library to add images, videos or web pages.
+  per_monitor_config_description: Configure a different wallpaper for each monitor.
+  use_accent_color_description: Derive the system accent color from the dominant colors of the wallpaper.
+  multimonitor_behaviour_description: How the wallpaper is spread across multiple monitors.
+  coverage_pause_threshold_description: Pause animated wallpapers when a window covers this much of the screen, to save resources.
+  show_paused_message_description: Show a notice on the desktop while animated wallpapers are paused.
+  random_description: Pick a random wallpaper from the collection instead of keeping the order.
+  interval_description: How often the wallpaper changes.
+  hours_description: Hours between each wallpaper change.
+  minutes_description: Minutes between each wallpaper change.
+  monitor_collection_description: Wallpaper collection used on this monitor.
+  collections_description: Groups of wallpapers you can apply together and switch on a schedule.
+
 weg:
   auto_hide: Auto Hide
   auto_hide_touch_disabled: Auto hide is not available on touch screen devices
@@ -400,24 +476,32 @@ weg:
   import_success: Successfully imported {{count}} item(s) from Windows taskbar
   items:
     gap: Space Between Items
+    gap_description: Free space between two dock icons.
     label: Items
     middle_click_action:
       close_app: Close App
       label: Middle Click Action
       open_new_instance: Open New Instance
+    middle_click_action_description: What a middle click on a dock icon does.
     pinned_visibility:
       always: Always
       label: Pinned Items Visibility
       when_primary: When the monitor is primary
+    pinned_visibility_description: When pinned icons are shown on monitors that are not the primary one.
     show_instance_counter: Show open windows counter
+    show_instance_counter_description: Draw a small number on the icon with how many windows the app has open.
     show_window_title: Show open window title (only horizontal)
+    show_window_title_description: Show the title of the active window next to its icon. Only applies to a horizontal dock.
     size: Item Size
+    size_description: Size of each dock icon in pixels.
     split_windows: Split Windows (one item per window)
+    split_windows_description: Give each window its own dock entry instead of grouping all windows of an app under one icon.
     temporal_visibility:
       all: All
       label: Unpinned Items Visibility
       on_monitor: On Monitor
       on_workspace: On Workspace
+    temporal_visibility_description: Which apps without a pinned icon appear on the dock.
   label: Dock/Taskbar
   margin: Margin
   mode:
@@ -431,6 +515,23 @@ weg:
     while_flashing: While it flashes
   show_end_task: Show end task in taskbar
   width: Width
+  width_description: How wide the dock stretches across the screen.
+  dock_side_description: Screen edge where the dock is placed.
+  margin_description: Free space kept between the dock and the screen edge.
+  padding_description: Inner spacing around the icons inside the dock.
+  auto_hide_description: Hide the dock when it is not in use and reveal it on hover.
+  delay_to_show_description: How long the cursor must rest on the screen edge before the dock appears, in milliseconds.
+  delay_to_hide_description: How long the dock waits after the cursor leaves before hiding, in milliseconds.
+  reveal_on_attention_description: Show the dock when an app asks for attention, even while it is hidden.
+  show_end_task_description: Add an 'End task' entry to the context menu of dock items.
+  import_from_taskbar_description: Copy the items pinned to the Windows taskbar into the dock, so both look the same.
+  transparent: "Transparent background"
+  transparent_description: "Draw the dock without its own background, so the wallpaper shows through."
+  transparency: "Background strength"
+  transparency_description: "How strong the background is while transparent: 0 is invisible, 100 is fully opaque."
+  hide_on_fullscreen: "Hide on fullscreen"
+  hide_on_fullscreen_description: "Hide the dock while a fullscreen app is open. Move the cursor to the screen edge to bring it back."
+
 welcome:
   give_a_review: Give a Review
   message: >-
@@ -456,6 +557,13 @@ widget:
   workspace_fallback_name: Desktop {{0}}
   workspace_overrides: Workspace overrides
   workspace_row: Row {{0}}
+  enable_description: Turn this widget on or off for the whole system.
+  enable_for_monitor_description: Turn this widget on or off on this monitor only.
+  default_instance_description: Settings applied to every instance unless it has its own override.
+  extra_instances_description: Additional copies of this widget, each with its own settings.
+  add_workspace_override_description: Add settings that only apply on a specific virtual desktop.
+  reset_description: Discard all the changes made to this widget and go back to the defaults.
+
 wm:
   animations:
     duration: Animation Duration (ms)
@@ -485,4 +593,26 @@ wm:
     as_needed: As needed
   workspace_offset: Workspaces Offset (Margins)
   workspace_padding: Workspaces Padding
+  space_between_containers_description: Gap between two tiled windows, in pixels.
+  workspace_padding_description: Inner padding of the workspace, pushed against its windows.
+  sides_left_description: Free space between the left screen edge and the tiled windows.
+  sides_top_description: Free space between the top screen edge and the tiled windows.
+  sides_right_description: Free space between the right screen edge and the tiled windows.
+  sides_bottom_description: Free space between the bottom screen edge and the tiled windows.
+  clear_paddings_description: Remove the custom paddings of this widget and inherit them again.
+  auto_stack_description: Automatically arrange new windows in the stack instead of letting them overlap.
+  stack_bar_visibility_description: When the stack bar, the list of windows in the same column, is shown.
+  drag_behavior_description: What happens when a window is dropped onto another one.
+  resize_delta_description: How much a window grows or shrinks on each resize step, as a percentage.
+  anims_enable_description: Animate windows when they are opened, closed, moved or resized.
+  anims_duration_description: How long the animations last, in milliseconds.
+  anims_ease_description: Curve used to smooth the animations.
+  border_enable_description: Draw a focus border around the focused window.
+  border_offset_description: Distance between the window edge and its border, in pixels.
+  border_width_description: Thickness of the focus border, in pixels.
+  floating_width_description: Width of a floating window when it is first opened.
+  floating_height_description: Height of a floating window when it is first opened.
+  float_new_windows: "Open new windows as floating"
+  float_new_windows_description: "Open apps as a centered window instead of filling the workspace. This is how Windows behaves; turn it off for a tiling workflow."
+
 'yes': 'Yes'

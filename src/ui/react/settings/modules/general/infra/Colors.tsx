@@ -23,7 +23,7 @@ export function Colors() {
 
   return (
     <SettingsGroup>
-      <SettingsOption>
+      <SettingsOption tip={t("general.accent_color_description")}>
         <b>{t("general.accent_color")}</b>
         <div
           onClickCapture={(e) => {

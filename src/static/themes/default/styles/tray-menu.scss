@@ -47,4 +47,50 @@
       color: var(--slu-std-fg-secondary-color);
     }
   }
+
+  // grid mode: icons only, wrapped into columns like the Windows overflow panel
+  &[data-layout="grid"] {
+    width: max-content;
+    display: grid;
+    grid-template-columns: repeat(4, min-content);
+
+    .system-tray-entry-grid {
+      display: block;
+
+      .system-tray-item-grid {
+        width: 2.75rem;
+        height: 2.75rem;
+        flex: none;
+
+        display: grid;
+        place-items: center;
+        padding: 0;
+        border-radius: var(--radius-m);
+
+        .system-tray-item-icon-box {
+          display: contents;
+        }
+
+        .system-tray-item-icon {
+          width: 1.5rem;
+          height: 1.5rem;
+        }
+
+        &:hover {
+          background-color: var(--slu-std-ui-hover-overlay);
+        }
+
+        &:active {
+          transform: scale(0.95);
+        }
+
+        &:focus-visible,
+        &[aria-pressed="true"] {
+          background-color: var(--slu-std-ui-selected-overlay);
+          outline: 2px solid var(--system-accent-color);
+          outline-offset: 2px;
+        }
+      }
+    }
+  }
 }
